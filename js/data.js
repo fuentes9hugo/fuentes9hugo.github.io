@@ -15,7 +15,7 @@ window.TRIP = {
     {
       id: 'hugo',
       name: 'Hugo',
-      nick: 'Clazonazos',
+      nick: 'Calzonazos',
       role: 'El bromista empanado',
       photo: 'img/web/hugo.jpg',
       face: 'img/web/face-hugo.jpg',
