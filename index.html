@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expedición Asturias '26</title>
+  <meta name="description" content="Hugo, Roge y Oscar contra Asturias. Osos, sidra, cachopos y una baja por esguince. Despegue: domingo 13 de diciembre, 09:05.">
+  <meta property="og:title" content="Expedición Asturias '26">
+  <meta property="og:description" content="Osos, sidra, cachopos y una baja por esguince. Despegue: 13 DIC · 09:05.">
+  <meta property="og:image" content="img/web/covadonga.jpg">
+  <meta name="theme-color" content="#0d2318">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..900&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/web/covadonga.jpg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav" id="nav">
+    <a href="#inicio" class="nav-logo" aria-label="Inicio">AST<span>·</span>26</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#tripulacion">Tripulación</a></li>
+      <li><a href="#stats">Stats</a></li>
+      <li><a href="#citas">Citas</a></li>
+      <li><a href="#juego">Juego</a></li>
+      <li><a href="#apuestas">Apuestas</a></li>
+      <li><a href="#galeria">Galería</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="inicio">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <canvas class="hero-snow" id="snow" aria-hidden="true"></canvas>
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <p class="eyebrow hero-eyebrow"><span class="dot"></span> Expedición · Diciembre 2026</p>
+      <h1 class="hero-title" aria-label="Asturias">
+        <span class="hero-title-row">
+          <span style="--i:0">A</span><span style="--i:1">S</span><span style="--i:2">T</span><span style="--i:3">U</span><span style="--i:4">R</span><span style="--i:5">I</span><span style="--i:6">A</span><span style="--i:7">S</span>
+        </span>
+        <span class="hero-script">paraíso natural</span>
+      </h1>
+      <p class="hero-sub">Tres valientes, una baja por esguince, demasiados cachopos y un oso con hambre. <strong>Lo que pase en Asturias se queda en esta web.</strong></p>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <p class="countdown-label">Despegamos en</p>
+        <div class="countdown-grid">
+          <div class="cd-box"><span class="cd-num" data-unit="d">00</span><span class="cd-unit">días</span></div>
+          <div class="cd-box"><span class="cd-num" data-unit="h">00</span><span class="cd-unit">horas</span></div>
+          <div class="cd-box"><span class="cd-num" data-unit="m">00</span><span class="cd-unit">min</span></div>
+          <div class="cd-box"><span class="cd-num" data-unit="s">00</span><span class="cd-unit">seg</span></div>
+        </div>
+        <p class="countdown-done" hidden>🛬 ¡Ya estamos en Asturias! Que tiemble el oso.</p>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#juego" class="btn btn-primary">🐻 Huye del oso</a>
+        <a href="#apuestas" class="btn btn-ghost">Hacer apuestas</a>
+      </div>
+    </div>
+
+    <aside class="pass" aria-label="Tarjeta de embarque">
+      <div class="pass-main">
+        <div class="pass-head">
+          <span class="pass-brand">✈ Aerolíneas Cachopo</span>
+          <span class="pass-class">Clase Sidra</span>
+        </div>
+        <div class="pass-route">
+          <div><span class="pass-code">TÚ</span><span class="pass-city">La rutina</span></div>
+          <div class="pass-plane" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+          </div>
+          <div class="ta-r"><span class="pass-code">OVD</span><span class="pass-city">Asturias</span></div>
+        </div>
+        <dl class="pass-grid">
+          <div><dt>Fecha</dt><dd>DOM 13 DIC</dd></div>
+          <div><dt>Salida</dt><dd>09:05</dd></div>
+          <div><dt>Vuelo</dt><dd>AST-1312</dd></div>
+          <div><dt>Pasajeros</dt><dd>3 <s>4</s></dd></div>
+          <div><dt>Asiento</dt><dd>Lejos de Roge</dd></div>
+          <div><dt>Equipaje</dt><dd>Hambre</dd></div>
+        </dl>
+      </div>
+      <div class="pass-stub">
+        <div class="barcode" aria-hidden="true"></div>
+        <span>AST26·OSO·SIDRA</span>
+      </div>
+    </aside>
+
+    <a href="#tripulacion" class="scroll-cue" aria-label="Bajar"><span></span></a>
+  </header>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>Osos</span><span>✦</span><span>Fabada</span><span>✦</span><span>Vacas</span><span>✦</span><span>Orbayu</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
+      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>Osos</span><span>✦</span><span>Fabada</span><span>✦</span><span>Vacas</span><span>✦</span><span>Orbayu</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============ TRIPULACIÓN ============ -->
+    <section class="section section-paper" id="tripulacion">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">01</span>
+          <h2 class="section-title">La tripulación</h2>
+          <p class="section-lead">Tres valientes, una baja y ningún plan claro. Conoce a los que se juegan la vida (y el hígado) en el norte.</p>
+        </header>
+        <div class="crew" id="crew"></div>
+      </div>
+    </section>
+
+    <!-- ============ BANDA ============ -->
+    <section class="band" style="background-image:url('img/web/nature.jpg')" aria-label="Paraíso natural, peligro real">
+      <div class="band-inner" data-reveal>
+        <p class="band-kicker">Aviso a navegantes</p>
+        <p class="band-text">Asturias no se visita.<br><em>Se sobrevive.</em></p>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="section section-dark" id="stats">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">02</span>
+          <h2 class="section-title">Estadísticas oficiales</h2>
+          <p class="section-lead">Datos recogidos con rigor científico por un comité de expertos (Hugo, una tarde, aburrido).</p>
+        </header>
+        <div class="counters" id="counters" data-reveal></div>
+        <div class="stats" id="stats-grid"></div>
+        <div class="stats-out" id="stats-out" data-reveal></div>
+      </div>
+    </section>
+
+    <!-- ============ CITAS ============ -->
+    <section class="section section-paper" id="citas">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">03</span>
+          <h2 class="section-title">Citas célebres</h2>
+          <p class="section-lead">Lo que dijeron antes de irse. Y, a la vuelta, lo que se arrepienten de haber dicho.</p>
+        </header>
+        <div class="tabs" role="tablist" data-reveal>
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="before">Antes del viaje</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="after">Después del viaje</button>
+        </div>
+        <div class="quotes" id="quotes"></div>
+      </div>
+    </section>
+
+    <!-- ============ JUEGO ============ -->
+    <section class="section section-forest" id="juego">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">04</span>
+          <h2 class="section-title">Huye del oso</h2>
+          <p class="section-lead">Elige a tu valiente y corre por los Picos. Coge sidra y cachopos para sacarle ventaja al oso. Si te alcanza, se acabó.</p>
+        </header>
+
+        <div class="game" id="game" data-reveal>
+          <div class="game-stage">
+            <canvas id="game-canvas" width="960" height="420" aria-label="Juego: huye del oso"></canvas>
+
+            <div class="game-hud" id="game-hud" hidden>
+              <div class="hud-score"><span class="hud-label">Metros</span><span id="hud-score">0</span></div>
+              <div class="hud-bear">
+                <span class="hud-label">🐻 Distancia al oso</span>
+                <div class="hud-meter"><div class="hud-meter-fill" id="hud-meter"></div></div>
+              </div>
+              <button class="hud-pause" id="hud-pause" aria-label="Pausa">❚❚</button>
+            </div>
+            <button class="hud-ability" id="hud-ability" hidden>
+              <span class="hud-ability-icon">📢</span>
+              <span class="hud-ability-text">QUEJA</span>
+              <span class="hud-ability-cd" id="hud-ability-cd"></span>
+            </button>
+
+            <!-- Selección de personaje -->
+            <div class="game-overlay" id="game-menu">
+              <div class="overlay-card">
+                <p class="overlay-kicker">Elige a tu valiente</p>
+                <div class="pick" id="game-pick"></div>
+                <p class="pick-detail" id="pick-detail">Pasa el ratón (o toca) un personaje para ver sus habilidades.</p>
+                <p class="game-help"><kbd>Espacio</kbd> / <kbd>↑</kbd> / toque = saltar · <kbd>Q</kbd> = habilidad · <kbd>P</kbd> = pausa</p>
+              </div>
+            </div>
+
+            <!-- Pausa -->
+            <div class="game-overlay" id="game-paused" hidden>
+              <div class="overlay-card overlay-small">
+                <p class="overlay-title">Pausa</p>
+                <p>El oso también se ha sentado a esperar.</p>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="btn-resume">Seguir corriendo</button>
+                  <button class="btn btn-ghost" id="btn-quit">Salir</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game over -->
+            <div class="game-overlay" id="game-over" hidden>
+              <div class="overlay-card overlay-small">
+                <p class="overlay-kicker">Fin de la partida</p>
+                <img class="over-face" id="over-face" alt="">
+                <p class="overlay-title" id="over-title">¡Te ha pillado!</p>
+                <p class="over-msg" id="over-msg"></p>
+                <div class="over-score">
+                  <div><span id="over-meters">0</span><small>metros</small></div>
+                  <div><span id="over-best">0</span><small>récord</small></div>
+                </div>
+                <p class="over-record" id="over-record" hidden>🏆 ¡Nuevo récord!</p>
+                <div class="overlay-actions">
+                  <button class="btn btn-primary" id="btn-retry">Otra vez</button>
+                  <button class="btn btn-ghost" id="btn-change">Cambiar personaje</button>
+                </div>
+                <a class="over-share" id="over-share" target="_blank" rel="noopener">Presumir por WhatsApp →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="records" id="records"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APUESTAS ============ -->
+    <section class="section section-paper" id="apuestas">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">05</span>
+          <h2 class="section-title">Casa de apuestas</h2>
+          <p class="section-lead">Cuotas fijadas por expertos independientes (nada independientes). Elige una o varias, juega simple o combinada y genera tu boleto.</p>
+        </header>
+
+        <form class="bets" id="bets-form" autocomplete="off">
+          <div class="bets-list" id="bets-list" data-reveal></div>
+
+          <aside class="slip" data-reveal>
+            <div class="slip-head">
+              <h3>Tu boleto</h3>
+              <span class="slip-count" id="slip-count">0</span>
+            </div>
+            <ul class="slip-items" id="slip-items">
+              <li class="slip-empty">Toca una apuesta para añadirla.</li>
+            </ul>
+
+            <div class="slip-mode" role="radiogroup" aria-label="Tipo de apuesta">
+              <label><input type="radio" name="mode" value="combo" checked><span>Combinada</span></label>
+              <label><input type="radio" name="mode" value="single"><span>Simples</span></label>
+            </div>
+
+            <label class="field">
+              <span>Apostante</span>
+              <select name="bettor" id="bettor">
+                <option value="Hugo">Hugo</option>
+                <option value="Roge">Roge</option>
+                <option value="Oscar">Oscar</option>
+                <option value="Lidia">Lidia (desde el sofá)</option>
+                <option value="otro">Otro…</option>
+              </select>
+            </label>
+            <label class="field" id="bettor-other-wrap" hidden>
+              <span>Nombre</span>
+              <input type="text" name="bettorOther" id="bettor-other" maxlength="30" placeholder="¿Quién eres?">
+            </label>
+            <label class="field">
+              <span>Importe <small id="stake-hint">(€)</small></span>
+              <div class="stake">
+                <input type="number" name="stake" id="stake" min="1" max="1000" step="1" value="5" inputmode="numeric">
+                <div class="stake-quick">
+                  <button type="button" data-stake="2">2</button>
+                  <button type="button" data-stake="5">5</button>
+                  <button type="button" data-stake="10">10</button>
+                  <button type="button" data-stake="50">50</button>
+                </div>
+              </div>
+            </label>
+
+            <dl class="slip-totals">
+              <div><dt id="odds-label">Cuota total</dt><dd id="slip-odds">—</dd></div>
+              <div><dt>Ganancia potencial</dt><dd id="slip-win">—</dd></div>
+            </dl>
+            <button class="btn btn-primary btn-block" type="submit" id="slip-submit" disabled>Generar boleto</button>
+            <p class="slip-fine">Se paga en cañas, cachopos o favores. La casa (Hugo) se reserva el derecho a no pagar.</p>
+          </aside>
+        </form>
+
+        <div class="my-tickets" id="my-tickets" hidden>
+          <h3 class="my-tickets-title">Tus boletos guardados</h3>
+          <div class="my-tickets-list" id="my-tickets-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BANDA ============ -->
+    <section class="band band-short" style="background-image:url('img/web/beach-town.jpg')" aria-label="Recuerdos">
+      <div class="band-inner" data-reveal>
+        <p class="band-kicker">Próximamente</p>
+        <p class="band-text">Las pruebas del delito.</p>
+      </div>
+    </section>
+
+    <!-- ============ GALERÍA ============ -->
+    <section class="section section-dark" id="galeria">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">06</span>
+          <h2 class="section-title">Galería</h2>
+          <p class="section-lead">Aquí irán las fotos y vídeos del viaje. De momento, unos teasers y huecos reservados para las pruebas que vamos a traer.</p>
+        </header>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-big">¿Nos vemos en el aeropuerto?</p>
+      <p class="footer-small">Hecho con sidra y cariño para la Expedición Asturias '26. Lidia, te echamos de menos 🩼</p>
+      <a href="#inicio" class="btn btn-ghost">Volver arriba ↑</a>
+    </div>
+  </footer>
+
+  <!-- Boleto generado -->
+  <div class="modal" id="ticket-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-body" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+      <div class="ticket" id="ticket"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="ticket-share">Compartir</button>
+        <button class="btn btn-ghost" id="ticket-copy">Copiar texto</button>
+        <button class="btn btn-link" data-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox galería -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" data-close aria-label="Cerrar">×</button>
+    <figure class="lightbox-figure" id="lightbox-figure"></figure>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
