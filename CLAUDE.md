@@ -39,6 +39,7 @@ Para probar en local: `python3 -m http.server`.
 - En `casa.html` las esperas del guion usan el reloj del juego (`esperar`, `hasta`, `animar`), nunca `setTimeout`, para que la pausa lo pare todo.
 - La casa del juego sigue las fotos de `img/Ricao/` (originales, la web no las usa); las texturas recortadas están en `img/web/casa/`. Arriba hay un rellano cuadrado: enfrente al subir, el baño común y la B (verde, de donde sale la cama); en la pared opuesta a la escalera, la A (salmón, donde duermen los tres); a la izquierda, la C (azul, la de Oscar, sin baño).
 - Marcos de la casa: casi todos son paisajes fijos a propósito (Hugo lo prefiere sutil). Solo 3 cambian a una foto vuestra, y cuando el jugador no los mira: `marco()` en `mundo.js` y `COMENTARIOS` en `juego.js`. Fotos en `img/web/casa/marcos/` (448x336 o 336x448).
+- Se juega con Hugo, Roge u Oscar (`TU`, `otro` y `compi` en `juego.js`). Oscar tiene escenas propias: `pasosOscar()` y `enLaCama()`. Al tocar una frase, comprobar que cuadra con los tres.
 - Lidia aparece al final con la escayola en el pie derecho a propósito: la de verdad la lleva en el izquierdo.
 - Al final de `crearMundo()` todas las cajas quietas de la escena se funden en una malla por material. Si una caja suelta tiene que moverse u ocultarse, hay que excluirla ahí o meterla en un grupo.
 - En el juego se mira también con las flechas: en portátiles, el sistema suele apagar el touchpad mientras hay una tecla pulsada, y desde la web no se puede evitar.

@@ -285,13 +285,14 @@ for (const k of PUERTAS) {
 /* =========================================================================
    Guion
    ========================================================================= */
-let TU = 'Hugo', OTRO = 'Roge', otro = W.roge; // se deciden en el menú
+// Reparto, se decide en el menú. `compi` hace de Oscar en las escenas comunes; si juegas con Oscar, es Hugo.
+let TU = 'Hugo', OTRO = 'Roge', otro = W.roge, COMPI = 'Oscar', compi = W.oscar;
 
 async function acto1() {
   ambiente(0.5, 0.12, 0);
   yo.luz = false; est.cielo = 1; colocar(1.4, 0, 9.6, 0.12, 0.05);
   W.faros.intensity = 14;
-  W.oscar.dePie(-0.6, 0, 1, 0); otro.dePie(1.9, 0, 1.2, 0);
+  compi.dePie(-0.6, 0, 1, 0); otro.dePie(1.9, 0, 1.2, 0);
   let puertasCoche = true;
   (async () => { while (puertasCoche) { sonar('coche', { pos: P.coche }); await esperar(1.3); } })();
   await negro(false, 2);
@@ -320,7 +321,7 @@ async function acto1() {
 
   // Los bultos: dos viajes, el segundo corriendo
   let dentro = 0;
-  const gritos = [[OTRO, TU === 'Roge' ? '¡No te quedes ahí parada!' : '¡No te quedes ahí parado!'], ['Oscar', '¡CORRE! ¡Que he oído algo!']];
+  const gritos = [[OTRO, TU === 'Roge' ? '¡No te quedes ahí parada!' : '¡No te quedes ahí parado!'], [COMPI, '¡CORRE! ¡Que he oído algo!']];
   const acB = W.bultos.map(b => {
     const a = accion(b.position.clone().setY(0.5), 'Coger el bulto', () => {
       quitar(a); recogiendo = true; est.conBulto = b;
@@ -359,7 +360,29 @@ async function acto1() {
 function dentroDeCasa() {
   W.puertas.entrada.poner(false, 9); est.cielo = 0.55; ambiente(0.22, 0, 0.04);
   W.faros.intensity = 0; W.luzLejana.visible = true;
-  W.oscar.dePie(-2.4, 0, -2.9, 0.9); otro.dePie(-0.7, 0, -5, 0.1);
+  compi.dePie(-2.4, 0, -2.9, 0.9); otro.dePie(-0.7, 0, -5, 0.1);
+}
+
+/** Los pasos, vividos por Oscar: estás en el baño y hay alguien andando al otro lado de la puerta. */
+async function pasosOscar() {
+  await esperar(3); objetivo('Ve al baño. No aguantas más'); await pensar('Tanto susto me ha dado ganas de ir al baño.', 2.4);
+  await unaVez([1.8, ALTO + 0.5, -0.4], 'Usar el baño', { dist: 2.4, cuando: () => est.zona === 'bano' });
+  objetivo(''); yo.quieto = true; W.puertas.bano.poner(false); sonar('puerta', { pos: en(W.puertas.bano.pos), vol: 0.7 });
+  yo.camFija = new THREE.Vector3(1.8, ALTO + 1.15, -0.45); await girarA(0.2, ALTO + 1.1, -0.65, 1);
+  ambiente(0.06, 0, 0.12, 1); await esperar(2.5);
+  const callar = sonar('arriba', { pos: [-1.6, ALTO + 0.2, -2.5], lejos: 0.35, vol: 1.5 });
+  await esperar(2.5); await oye('pasos en el rellano', 2.6); await esperar(1);
+  await pensar('Hugo y Roge están abajo.', 2.4); await esperar(1);
+  await decir('Hugo, desde abajo', 'Oscar, ¿estás arriba?', 2.6);
+  callar(); ambiente(0, 0, 0, 0.3); await esperar(2.6);
+  await pensar('Se han parado. Justo en la puerta.', 2.6); await esperar(1);
+  compi.dePie(-2.6, 0, -3, 0.3); otro.dePie(-1.3, 0, -3.6, 0.1);
+  yo.camFija = null; yo.p.set(1.2, ALTO, -0.95); yo.quieto = false; ambiente(0.14, 0, 0.08);
+  objetivo('Baja con los demás'); await hasta(() => est.zona === 'comedor'); objetivo('');
+  await decir('Hugo', '¿Qué hacías andando tanto rato ahí arriba?'); await decir(TU, 'Estaba en el baño. Sentado.', 2.6);
+  await esperar(1); yo.quieto = true; await girarA(-0.65, 1.5, 0);
+  sonar('perro', { pos: [3, 1, 9], n: 2, cada: 0.8, lejos: 0.4, vol: 1.3 }); await oye('ladra el perro', 1.8);
+  yo.quieto = false; ambiente(0.22, 0, 0.04); await pensar('Entonces esos pasos... no eran de ninguno.');
 }
 
 async function acto2() {
@@ -394,10 +417,11 @@ async function acto2() {
     const z = est.zona, f = alEntrar[z];
     if (f) { delete alEntrar[z]; marcar(z); f(); }
   }
+  if (TU === 'Oscar') { grifo = false; return pasosOscar(); }
   // Los pasos: Oscar desaparece del comedor cuando no lo estás mirando
   objetivo('Vuelve al comedor');
-  await hasta(() => est.zona !== 'comedor' || !aLaVista(W.oscar.g.position, 12));
-  W.oscar.g.visible = false;
+  await hasta(() => est.zona !== 'comedor' || !aLaVista(compi.g.position, 12));
+  compi.g.visible = false;
   await esperar(2);
   await hasta(() => est.zona === 'comedor');
   grifo = false; await esperar(1.5); objetivo('');
@@ -408,31 +432,31 @@ async function acto2() {
   await decir(TU, 'Oscar, ¿estás arriba?', 2.6);
   await esperar(2); callar(); ambiente(0.04, 0, 0.02, 0.5);
   await esperar(2.8);
-  W.oscar.dePie(-0.7, ALTO, -0.6, 0);
-  await caminar(W.oscar, [[-1, -0.55], [-4.4, -0.55], [-4.4, -2.8], [-2.6, -2.9]]);
-  mirarme(W.oscar);
+  compi.dePie(-0.7, ALTO, -0.6, 0);
+  await caminar(compi, [[-1, -0.55], [-4.4, -0.55], [-4.4, -2.8], [-2.6, -2.9]]);
+  mirarme(compi);
   await decir('Oscar', '¿Qué pasa? Estaba en el baño.');
   await esperar(1);
-  yo.quieto = true; W.oscar.atento = false; W.oscar.g.rotation.y = 0.6; W.oscar.cab.rotation.y = 0;
+  yo.quieto = true; compi.atento = false; compi.g.rotation.y = 0.6; compi.cab.rotation.y = 0;
   await girarA(-0.5, 1.5, 0);
   await esperar(1); sonar('perro', { pos: [3, 1, 9], n: 2, cada: 0.8, lejos: 0.4, vol: 1.3 }); await oye('ladra el perro', 1.8);
-  await esperar(0.6); yo.quieto = false; W.oscar.atento = true; ambiente(0.22, 0, 0.04);
+  await esperar(0.6); yo.quieto = false; compi.atento = true; ambiente(0.22, 0, 0.04);
   await pensar('Entonces los pasos de fuera... eran de fuera.');
 }
 
 /** Las dos camas juntas en la habitación A. Tú duermes en la verde, la del lado de la puerta. */
 function camasJuntas() { W.camas.B.g.rotation.y = Math.PI; W.camas.B.mover(-3.3, -6.48); }
 const TUMBADO = ALTO + 0.69;
-function dormirTodos(conOscar) {
+function dormirTodos() {
   // Hugo y Oscar comparten cama; Roge tiene la otra para ella sola
-  if (conOscar) { W.oscar.tumbado(-3.3, TUMBADO, TU === 'Hugo' ? -6.75 : -7.6, -1); W.oscar.ojos(false); }
-  otro.tumbado(-3.3, TUMBADO, TU === 'Hugo' ? -7.9 : -8.2, -1); otro.ojos(false);
+  compi.tumbado(-3.3, TUMBADO, TU === 'Roge' ? -7.6 : -6.75, -1); compi.ojos(false);
+  otro.tumbado(-3.3, TUMBADO, TU === 'Roge' ? -8.2 : -7.9, -1); otro.ojos(false);
 }
 
 /** Cena, peli y apagón. El susto es el burro. */
 async function apagon() {
-  yo.quieto = true; await negro(true, 1); await cartel('Para relajarnos, pusimos una peli. La eligió Oscar. Era de miedo.', 4);
-  W.oscar.sentado(-1.85, -5.35, 0.9); otro.sentado(-4.35, -4.6, 1.75);
+  yo.quieto = true; await negro(true, 1); await cartel(`Para relajarnos, pusimos una peli. ${TU === 'Oscar' ? 'La elegiste tú' : 'La eligió Oscar'}. Era de miedo.`, 4);
+  compi.sentado(-1.85, -5.35, 0.9); otro.sentado(-4.35, -4.6, 1.75);
   encender('tele'); W.pantalla.visible = true; yo.luz = false; est.cielo = 0.3;
   yo.p.set(-0.9, 0, -2.9); yo.camFija = new THREE.Vector3(-0.9, 1.35, -2.9); yo.yaw = haciaYaw(1.05, -6.5); yo.pitch = -0.04;
   let peli = true;
@@ -441,7 +465,7 @@ async function apagon() {
   await decir(OTRO, '¿Por qué vemos esto? ¿AQUÍ?'); await decir('Oscar', 'Relajaos, que es una peli.'); await esperar(1);
   peli = false; await esperar(0.55); sonar('interruptor', { vol: 2 }); encender(); W.pantalla.visible = false; ambiente(0.05, 0, 0.12, 0.3); est.cielo = 0.22;
   await esperar(1.6); await oye('silencio. Ni la nevera', 2.2);
-  await decir('Oscar', 'Yo no he tocado nada.', 2); await decir(OTRO, TU === 'Roge' ? 'Ve tú, que eres la valiente.' : 'Ve tú, que eres el valiente.', 2.2);
+  await decir('Oscar', 'Yo no he tocado nada.', 2); await decir(OTRO, TU === 'Oscar' ? 'Ve tú, que la peli es tuya.' : TU === 'Roge' ? 'Ve tú, que eres la valiente.' : 'Ve tú, que eres el valiente.', 2.2);
   yo.camFija = null; yo.quieto = false; yo.luz = true;
   objetivo('Sube los plomos: la caja está junto a la puerta de entrada');
   hasta(() => yo.p.z > -2.2).then(() => sonar('crujido', { pos: [-4, 3, -3], vol: 1.2 }));
@@ -458,7 +482,7 @@ async function apagon() {
   await pensar('El burro. Era. El. Burro.', 2.4);
   await animar(0.5, k => { W.susto.position.z = 0.35 + k; W.susto.position.y = 1.42 - k * 1.2; }); W.susto.visible = false;
   yo.sinMirar = false; yo.quieto = false; ambiente(0.22, 0, 0.04);
-  W.oscar.dePie(-1.4, 0, -4.4, 0.4); otro.dePie(-3.1, 0, -3.3, 0.8);
+  compi.dePie(-1.4, 0, -4.4, 0.4); otro.dePie(-3.1, 0, -3.3, 0.8);
   await decir('Oscar', 'He gritado yo, ¿no? He sido yo.', 2.6);
 }
 
@@ -471,10 +495,10 @@ async function acto3() {
   quitar(ac); yo.quieto = true; objetivo('');
   sonar('arrastre'); await negro(true, 0.8); await oye('una cama rascando el suelo', 2.8);
   camasJuntas();
-  W.oscar.dePie(-1.5, ALTO, -7.9, -0.6); otro.dePie(-2.2, ALTO, -5.2, -1.6);
+  compi.dePie(-1.5, ALTO, -7.9, -0.6); otro.dePie(-2.2, ALTO, -5.2, -1.6);
   W.puertas.A.yaMismo(true); W.marcos.A.poner(W.marcos.A.fotos[1]);
   colocar(-0.9, ALTO, -6.3, 1.65, -0.12); await negro(false); yo.quieto = false;
-  const [x, y] = TU === 'Hugo' ? ['Hugo', 'Oscar'] : ['Oscar', 'Hugo'];
+  const [x, y] = TU === 'Roge' ? ['Oscar', 'Hugo'] : ['Hugo', 'Oscar'];
   await decir(x, `${y}, no te pegues.`); await decir(y, 'Tú no me des patadas.');
   if (TU === 'Roge') await pensar('La verde, para mí sola. Menos mal.', 2.4);
   objetivo('Acuéstate');
@@ -482,7 +506,7 @@ async function acto3() {
   objetivo(''); yo.quieto = true; await negro(true, 1);
 
   // La noche: en la cama, mirando la ventana de atrás, la que da al prado del burro
-  dormirTodos(true);
+  dormirTodos();
   encender(); yo.luz = false; est.cielo = 0.4; scene.background.set(0x2c456e); W.lejos.visible = false; // cielo limpio para que se vea la sombra
   W.puertas.A.yaMismo(false); sonar('interruptor');
   yo.p.set(-3.9, ALTO, -6.3); yo.camFija = new THREE.Vector3(-3.9, ALTO + 1.15, -6.3);
@@ -499,14 +523,17 @@ async function acto3() {
   W.sombra.visible = false; ambiente(0.22, 0.06, 0.02);
   await esperar(0.5); await pensar('Era el burro. Otra vez.', 2.4);
   await esperar(2.2); ambiente(0.05, 0, 0, 0.3); await esperar(1.6);
-  // Oscar, a un palmo de tu cara
+  if (TU === 'Oscar') { await pensar('Tengo que ir al baño. Solo no voy. Voy a despertar a Hugo.', 3); await esperar(0.8); }
+  // Una cara a un palmo de la tuya
   yo.sinMirar = true; yo.pitch = 0;
   const c = yo.camFija, dx = -Math.sin(yo.yaw), dz = -Math.cos(yo.yaw);
-  W.oscar.ojos(true); W.oscar.dePie(c.x + dx * 0.62, c.y - 1.71, c.z + dz * 0.62, Math.atan2(-dx, -dz)); W.oscar.atento = false; W.oscar.cab.rotation.z = 0.12;
+  compi.ojos(true); compi.dePie(c.x + dx * 0.62, c.y - 1.71, c.z + dz * 0.62, Math.atan2(-dx, -dz)); compi.atento = false; compi.cab.rotation.z = 0.12;
   enfocar(true); yo.luz = true; sonar('susto', { vol: 0.9 }); await esperar(1.3);
-  await decir('Oscar', TU === 'Roge' ? '¿Estás despierta?' : '¿Estás despierto?', 2); await decir(TU, 'AHORA SÍ, OSCAR.', 2);
+  if (TU === 'Oscar') { await decir('Hugo', '¿Tú tampoco puedes dormir?', 2); await decir(TU, 'AHORA YA NO, HUGO.', 2); } else {
+    await decir('Oscar', TU === 'Roge' ? '¿Estás despierta?' : '¿Estás despierto?', 2); await decir(TU, 'AHORA SÍ, OSCAR.', 2);
+  }
   await decir('Oscar', 'Tengo que ir al baño. Acompáñame.', 2.4);
-  await negro(true, 0.6); yo.luz = false; enfocar(false); yo.sinMirar = false; W.oscar.g.visible = false;
+  await negro(true, 0.6); yo.luz = false; enfocar(false); yo.sinMirar = false; compi.g.visible = false;
   await cartel('Fuimos los tres.', 2.6);
    yo.camFija = null; scene.background.set(FONDO); W.lejos.visible = true;
   await cartel('Segundo día: más de lo mismo.', 3.5);
@@ -517,15 +544,9 @@ async function mensaje(quien, texto, s) {
   if (s) { await esperar(s); $('chat').hidden = true; }
 }
 
-async function acto4() {
-  await cartel('Última noche. Oscar se ha puesto malo.', 3.8);
-  camasJuntas(); dormirTodos(false); encender(); est.cielo = 0.3; yo.luz = true;
-  W.marcos.rellano1.poner(W.marcos.rellano1.fotos[1]);
-  for (const k of PUERTAS) W.puertas[k].yaMismo(false);
-  W.rendija.visible = true;
-  W.oscar.tumbado(-6.5, TUMBADO, -2.8, -1); W.oscar.ojos(true); W.oscar.capucha.visible = true; W.oscar.movil.visible = true; W.oscar.brazos[1].rotation.set(-0.9, 0, 0.1);
-  colocar(-1.7, ALTO, -6.4, Math.PI, 0);
-  yo.sinPasos = true; // en este acto los únicos pasos son los de abajo
+/** Última noche con Hugo o Roge: vas a ver a Oscar. */
+async function irAVerle() {
+  W.rendija.visible = true; colocar(-1.7, ALTO, -6.4, Math.PI, 0);
   ambiente(0.15, 0, 0.05); await negro(false, 2); yo.quieto = false;
   objetivo('Ver cómo está Oscar');
   await pensar('Oscar no está en la cama. Y la casa, demasiado callada.');
@@ -538,15 +559,41 @@ async function acto4() {
   await esperar(1);
   await animar(2.2, k => { W.oscar.cab.rotation.x = 1.05 * k; }); // levanta la cabeza hacia ti, despacio
   await esperar(0.5);
-  for (const [q, t] of [['Oscar', 'No digas nada.'], [TU, '¿Estás durmiendo con la sudadera puesta?'], ['Oscar', 'Con la luz encendida no entra nada.'], [TU, '¿Y los pantalones?'],
-    ['Oscar', 'Por si hay que salir corriendo.'], [TU, 'Estás malo, Oscar.'], ['Oscar', 'Estoy malo, no muerto. Y pienso seguir así.']]) { await decir(q, t); await esperar(0.35); }
+}
+
+/** Última noche con Oscar: estás en la cama, con la sudadera puesta, y alguien viene por el rellano. */
+async function enLaCama() {
+  W.oscar.cab.visible = false; W.oscar.brazos[1].rotation.set(-0.35, 0, 0.1); // se ve tu propio cuerpo tumbado
+  est.luz.C = 1; yo.luz = false; yo.p.set(-7.2, ALTO, -2.8); yo.camFija = new THREE.Vector3(-7.25, ALTO + 1.2, -2.8);
+  yo.yaw = haciaYaw(-3.4, -2.6); yo.pitch = -0.12; ambiente(0.15, 0, 0.05); await negro(false, 2);
+  await pensar('Sudadera puesta. Pantalones puestos. Luz encendida.', 3); await pensar('Con la luz encendida no entra nada.', 2.6); await esperar(1.4);
+  ambiente(0.04, 0, 0.14, 1); W.hugo.dePie(-3.05, ALTO, -2.6, -Math.PI / 2); W.hugo.ojos(true);
+  for (let i = 0; i < 6; i++) { sonar('madera', { pos: [-1.6 - i * 0.25, ALTO, -4.6 + i * 0.36], lejos: 0.3, vol: 2 }); if (i === 1) oye('pasos en el rellano', 2.6); await esperar(0.95); }
+  await esperar(1.4); await pensar('Se ha parado delante.', 2); await esperar(0.8);
+  W.puertas.C.poner(true, 0.5); sonar('puertalenta', { pos: en(W.puertas.C.pos) });
+  await girarA(-3.1, ALTO + 1.4, -2.6, 1.5); await esperar(2.6);
+}
+
+async function acto4() {
+  const soyOscar = TU === 'Oscar', VISITA = soyOscar ? 'Hugo' : TU;
+  await cartel(soyOscar ? 'Última noche. Estás malo. Te has ido a dormir solo, para no contagiar a nadie.' : 'Última noche. Oscar se ha puesto malo.', 4);
+  camasJuntas(); encender(); est.cielo = 0.3; yo.luz = true;
+  otro.tumbado(-3.3, TUMBADO, TU === 'Roge' ? -8.2 : -7.9, -1); otro.ojos(false);
+  W.marcos.rellano1.poner(W.marcos.rellano1.fotos[1]);
+  for (const k of PUERTAS) W.puertas[k].yaMismo(false);
+  W.oscar.tumbado(-6.5, TUMBADO, -2.8, -1); W.oscar.ojos(true); W.oscar.capucha.visible = true; W.oscar.movil.visible = true; W.oscar.brazos[1].rotation.set(-0.9, 0, 0.1);
+  yo.sinPasos = true; // en este acto los únicos pasos son los de los demás
+  await (soyOscar ? enLaCama() : irAVerle());
+  for (const [q, t] of [['Oscar', 'No digas nada.'], [VISITA, '¿Estás durmiendo con la sudadera puesta?'], ['Oscar', 'Con la luz encendida no entra nada.'], [VISITA, '¿Y los pantalones?'],
+    ['Oscar', 'Por si hay que salir corriendo.'], [VISITA, 'Estás malo, Oscar.'], ['Oscar', 'Estoy malo, no muerto. Y pienso seguir así.']]) { await decir(q, t); await esperar(0.35); }
   await esperar(2.5);
 
   // El giro
   ambiente(0.06, 0, 0.1, 3);
   await decir('Oscar', `...Oye. Dime que has sido ${TU === 'Roge' ? 'tú la' : 'tú el'} que ha bajado antes a la cocina.`, 5);
-  await esperar(0.6); await decir(TU, 'Yo no he bajado.', 2.4);
+  await esperar(0.6); await decir(VISITA, 'Yo no he bajado.', 2.4);
   ambiente(0, 0, 0, 0.2); await esperar(3);
+  if (soyOscar) { await caminar(W.hugo, [[-4.5, -2.5], [-4.7, -1.65]], 0.9); W.hugo.g.rotation.y = Math.PI / 2; W.hugo.atento = false; } // se aparta de la puerta
   sonar('llaves', { pos: P.entrada, lejos: 0.15, vol: 1.6 }); await oye('las llaves de la entrada', 3);
   sonar('pestillo', { pos: P.entrada, lejos: 0.15, vol: 2 }); await esperar(1.2);
   W.puertas.entrada.poner(true, 0.25); sonar('puertalenta', { pos: P.entrada, lejos: 0.25, vol: 1.8 }); await oye('la puerta se abre. Despacio', 4); await esperar(3.4);
@@ -572,8 +619,11 @@ async function acto4() {
   await esperar(0.5);
   sonar('interruptor'); encender(); yo.luz = false; est.cielo = 0; W.cielo.intensity = 0; $('subtitulo').textContent = '';
   await esperar(1.1); sonar('muleta', { pos: [-3.5, ALTO, -2.6], vol: 1.6 });
-  W.lidia.dePie(-3.42, ALTO, -2.6, -Math.PI / 2); W.lidia.cab.rotation.z = -0.3;
-  yo.yaw = haciaYaw(-3.42, -2.6); yo.pitch = -0.08;
+  // A Oscar se le planta a los pies de la cama. Y Hugo ya no está
+  const lx = soyOscar ? -5.7 : -3.42, lz = soyOscar ? -2.75 : -2.6;
+  if (soyOscar) W.hugo.g.visible = false;
+  W.lidia.dePie(lx, ALTO, lz, -Math.PI / 2); W.lidia.cab.rotation.z = -0.3;
+  yo.yaw = haciaYaw(lx, lz); yo.pitch = soyOscar ? 0.12 : -0.08;
   await esperar(0.9); enfocar(true); yo.potencia = 4; sonar('susto'); yo.luz = true; await esperar(0.75);
   yo.luz = false; $('hud').hidden = true; ambiente(0, 0, 0, 0.1);
   await negro(true, 0.05); await esperar(1.6); sonar('latido'); await esperar(3);
@@ -639,8 +689,10 @@ for (const b of document.querySelectorAll('.elige')) {
     document.querySelectorAll('.elige').forEach(x => { x.disabled = true; });
     $('carga').textContent = 'Subiendo la montaña…';
     await audio.iniciar();
-    TU = id === 'roge' ? 'Roge' : 'Hugo'; OTRO = id === 'roge' ? 'Hugo' : 'Roge'; otro = id === 'roge' ? W.hugo : W.roge;
-    W.hugo.g.visible = W.roge.g.visible = false;
+    TU = { hugo: 'Hugo', roge: 'Roge', oscar: 'Oscar' }[id];
+    if (TU === 'Roge') { OTRO = 'Hugo'; otro = W.hugo; }
+    if (TU === 'Oscar') { COMPI = 'Hugo'; compi = W.hugo; COMENTARIOS.espaldas = 'En este cuadro no había nadie. Ahora están Hugo y Roge, de espaldas. Pero si están abajo.'; }
+    W.hugo.g.visible = W.roge.g.visible = W.oscar.g.visible = false;
     $('menu').hidden = true; $('hud').hidden = false; est.jugando = true; antes = performance.now();
     partida();
   });

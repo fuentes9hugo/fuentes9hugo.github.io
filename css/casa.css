@@ -43,8 +43,8 @@ kbd { border: 1px solid #777; border-radius: 4px; padding: 0 .4em; font: inherit
 .movil .solo-movil { display: block; } .movil .solo-pc { display: none; } .movil #b-pausa { display: block; }
 .movil #subtitulo { bottom: calc(150px + env(safe-area-inset-bottom)); }
 @media (orientation: landscape) { .movil #subtitulo { bottom: 14px; max-width: calc(100vw - 400px); } }
-.elegir { display: flex; gap: 14px; justify-content: center; }
-.elige { display: grid; justify-items: center; gap: 6px; width: min(42vw, 210px); padding: 16px 12px; font: inherit; color: inherit; background: #11161d; border: 1px solid #39424e; border-radius: 14px; cursor: pointer; }
+.elegir { display: flex; gap: 10px; justify-content: center; }
+.elige { display: grid; justify-items: center; gap: 6px; width: min(27vw, 210px); padding: 14px 6px; font: inherit; color: inherit; background: #11161d; border: 1px solid #39424e; border-radius: 14px; cursor: pointer; }
 .elige:not(:disabled):is(:hover, :focus-visible) { border-color: #e9b44c; background: #1a212b; }
 .elige:disabled { opacity: .5; cursor: default; }
 .elige img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
@@ -60,3 +60,4 @@ kbd { border: 1px solid #777; border-radius: 4px; padding: 0 .4em; font: inherit
 .grano::after { content: ''; position: absolute; inset: -100px; opacity: .1; animation: grano .5s steps(1) infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes grano { 0% { transform: none; } 25% { transform: translate(-60px, 40px); } 50% { transform: translate(50px, -70px); } 75% { transform: translate(-30px, -50px); } }
 @media (prefers-reduced-motion: reduce) { .grano::after { animation: none; } }
+@media (max-height: 480px) { #fin { padding-top: 160px; } } /* hueco para el mensaje de Lidia */
