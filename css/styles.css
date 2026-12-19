@@ -582,6 +582,17 @@ kbd { font-family: var(--f-body); font-size: .85em; padding: .1em .45em; border-
   .hud-ability { width: 70px; height: 70px; right: 10px; bottom: 10px; }
 }
 
+/* Tarjeta de entrada a casa.html */
+.casa-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  margin-top: 28px; padding: 28px; border-radius: var(--radius);
+  background: linear-gradient(120deg, #05070c, #16233a); color: var(--cream); text-decoration: none;
+  border: 1px solid rgba(255,255,255,.12);
+}
+.casa-card-text { display: grid; gap: 6px; flex: 1 1 320px; }
+.casa-card-kicker { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cider); }
+.casa-card-title { font-family: var(--f-display); font-weight: 900; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.1; }
+
 /* ---------- Bets ---------- */
 .bets { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
 @media (max-width: 960px) { .bets { grid-template-columns: 1fr; } }

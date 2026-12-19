@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La casa de la montaña · Asturias '26</title>
+  <meta name="description" content="Terror (más o menos) en primera persona. Contiene sustos. Y a Oscar.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/casa.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="vista"></canvas>
+
+  <div id="hud" hidden>
+    <p id="objetivo"></p>
+    <div id="mira"></div>
+    <p id="aviso"></p>
+    <p id="subtitulo" aria-live="polite"></p>
+    <button id="b-pausa" aria-label="Pausa">❚❚</button>
+    <div id="tactil" hidden>
+      <div id="joy"><span></span></div>
+      <button id="b-luz" aria-label="Linterna">🔦</button>
+      <button id="b-usar" aria-label="Interactuar">✋</button>
+    </div>
+  </div>
+
+  <div id="negro"><p id="cartel"></p></div>
+
+  <div class="pantalla" id="menu">
+    <h1>La casa de la montaña</h1>
+    <p>Mejor con auriculares y a oscuras.<br>Contiene sustos. Y a Oscar.</p>
+    <button class="boton" id="b-empezar" disabled>Cargando…</button>
+    <p class="ayuda solo-pc"><kbd>WASD</kbd> moverse · <kbd>Ratón</kbd> mirar · <kbd>E</kbd> o clic interactuar · <kbd>F</kbd> linterna · <kbd>Mayús</kbd> correr · <kbd>Esc</kbd> pausa</p>
+    <p class="ayuda solo-movil">Dedo izquierdo: moverte · Dedo derecho: mirar<br>✋ interactuar · 🔦 linterna<br>Mejor con el móvil en horizontal</p>
+    <a href="index.html#juego">← Volver a la web</a>
+  </div>
+
+  <div class="pantalla" id="pausa" hidden>
+    <h2>Pausa</h2>
+    <p>La casa también espera.</p>
+    <button class="boton" id="b-seguir">Seguir</button>
+    <a href="index.html#juego">← Huir a la web</a>
+  </div>
+
+  <div class="pantalla" id="fin" hidden>
+    <h2>Continuará...</h2>
+    <p>Ningún Oscar fue herido durante este juego.<br>Su sudadera, tampoco.</p>
+    <button class="boton" id="b-otra">Volver a subir la montaña</button>
+    <a href="index.html#juego">← Volver a la web</a>
+  </div>
+
+  <script type="module" src="js/casa/juego.js" onerror="document.getElementById('b-empezar').textContent='No se pudo cargar. Recarga la página.'"></script>
+</body>
+</html>

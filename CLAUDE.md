@@ -10,6 +10,9 @@ Después del viaje se actualizará con las citas de "después", los resultados d
 - `js/data.js`: **todo el contenido editable** en `window.TRIP`. No tiene lógica.
 - `js/main.js`: pinta las secciones a partir de `TRIP`, más la cuenta atrás, la nieve del hero, las apuestas, la galería y el lightbox.
 - `js/game.js`: el minijuego "Huye del oso" en canvas. Las ventajas y pegas de cada personaje, sus frases y los mensajes de muerte están en `CHARS`, dentro de este archivo (no en data.js).
+- `casa.html` + `css/casa.css` + `js/casa/`: segundo juego, "La casa de la montaña" (terror con humor en primera persona, Three.js 0.170 desde CDN con importmap). Se entra desde el menú y desde la tarjeta de la sección Juego.
+  - `juego.js`: controles, textos y guion (`acto1()`..`acto4()`). `mundo.js`: la casa con cajas, colisiones, luces y personajes. `audio.js`: todos los sonidos, sintetizados.
+  - `casa.html?acto=3` empieza en ese acto; `&vel=8` acelera el reloj y expone `window.CASA` para pruebas.
 - `css/styles.css`: los estilos. Las variables de color y fuente están en `:root`.
 - `img/`: las fotos originales que trajo Hugo, muy pesadas. **La web no las usa.**
 - `img/web/`: las versiones optimizadas que sí se usan, más `face-*.jpg`, que son las caras recortadas a 256px para los avatares y la cabeza del personaje del juego.
@@ -32,6 +35,8 @@ Después de cada cambio: commit y `git push` a `main`. `.nojekyll` existe para q
 Para probar en local: `python3 -m http.server`.
 
 ## Rarezas / decisiones
+- En `casa.html` las esperas del guion usan el reloj del juego (`esperar`, `hasta`, `animar`), nunca `setTimeout`, para que la pausa lo pare todo.
+- La casa del juego sigue las fotos de `img/Ricao/` (originales, la web no las usa); las texturas recortadas están en `img/web/casa/`. Habitaciones: A salmón, B verde, C azul (la de Oscar).
 - La fecha de salida lleva el offset `+01:00` (hora peninsular en invierno). No quitarlo.
 - Las bandas con foto de fondo usan `style="background-image:url('img/web/...')"` en línea. Va así porque un `url()` dentro de una variable CSS resuelve las rutas de forma poco fiable.
 - El canvas del juego cambia de tamaño lógico según el ancho: 960x420 en escritorio y 600x640 en móvil (<640px). Además, en móvil el juego va al 80% de velocidad (`SS`). Todo lo que se dibuja se coloca en relación a `GROUND`, `W` y `H`, nunca con coordenadas fijas.

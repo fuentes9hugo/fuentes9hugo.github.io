@@ -1,0 +1,45 @@
+/* La casa de la montaña (casa.html) */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #f4ede1; font-family: 'Space Grotesk', system-ui, sans-serif; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#vista { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+#objetivo {
+  position: absolute; margin: 0; max-width: min(60vw, 420px);
+  top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
+  padding: .5em .8em; border-left: 3px solid #e9b44c; background: rgba(0,0,0,.55); font-weight: 500;
+}
+#objetivo:empty, #aviso:empty, #subtitulo:empty { display: none; }
+#mira { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgba(255,255,255,.55); }
+#aviso { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); margin: 0; padding: .35em .8em; background: rgba(0,0,0,.6); border-radius: 6px; text-align: center; font-size: .95rem; width: max-content; max-width: 70vw; }
+#subtitulo {
+  position: absolute; z-index: 5; left: 50%; bottom: max(8vh, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
+  width: max-content; max-width: min(88vw, 760px); padding: .4em .8em; background: rgba(0,0,0,.65);
+  text-align: center; font-size: clamp(1rem, 2.4vw, 1.3rem); line-height: 1.35;
+}
+#subtitulo.pensar, #subtitulo.ruido { font-style: italic; }
+#subtitulo.ruido { color: #b9c3cf; }
+#subtitulo b { color: #e9b44c; }
+#negro { position: fixed; inset: 0; z-index: 1; background: #000; opacity: 1; pointer-events: none; display: grid; place-items: center; transition: opacity .6s; }
+#cartel { margin: 0; padding: 24px; text-align: center; font-family: 'Fraunces', serif; font-size: clamp(1.4rem, 4.5vw, 2.6rem); }
+.pantalla { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; text-align: center; background: #000; overflow: auto; }
+#pausa { background: rgba(0,0,0,.82); }
+.pantalla h1, .pantalla h2 { margin: 0; font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(2.2rem, 8vw, 5rem); line-height: 1; }
+.pantalla p { margin: 0; line-height: 1.5; }
+.pantalla a { color: #b9c3cf; padding: 10px; }
+.boton { font: inherit; font-weight: 700; font-size: 1.1rem; padding: .8em 1.8em; border: 0; border-radius: 999px; background: #e9b44c; color: #15201a; cursor: pointer; }
+.boton:disabled { opacity: .5; cursor: default; }
+.ayuda { font-size: .9rem; opacity: .75; }
+kbd { border: 1px solid #777; border-radius: 4px; padding: 0 .4em; font: inherit; }
+.solo-movil { display: none; }
+#b-pausa, #tactil button { pointer-events: auto; position: absolute; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.45); color: #fff; border-radius: 50%; touch-action: none; padding: 0; }
+#b-pausa { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; font-size: .8rem; display: none; }
+#b-usar { right: calc(22px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 78px; height: 78px; font-size: 1.8rem; }
+#b-usar.listo { background: rgba(233,180,76,.75); }
+#b-luz { right: calc(112px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 56px; height: 56px; font-size: 1.3rem; }
+#joy { position: absolute; left: calc(26px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 110px; height: 110px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
+#joy span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.movil .solo-movil { display: block; } .movil .solo-pc { display: none; } .movil #b-pausa { display: block; }
+.movil #subtitulo { bottom: calc(150px + env(safe-area-inset-bottom)); }
+@media (orientation: landscape) { .movil #subtitulo { bottom: 14px; max-width: calc(100vw - 400px); } }
