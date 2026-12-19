@@ -4,12 +4,14 @@ import * as THREE from 'three';
 
 export const ALTO = 2.8;
 const TECHO = 5.4, G = 0.16;
-export const ESCALERA = { x0: -5, x1: -3.8, z0: -5.2, z1: -1.2 };
+/* Escalera pegada a la pared de la entrada: sube hacia la fachada desde la esquina izquierda, gira en un
+   descansillo y sigue en paralelo a la pared hacia la puerta. Sale al rellano en x=-1. */
+const DESC = 0.75; // altura del descansillo
 
 /** Altura del suelo. `y` es la altura actual, para saber en qué planta estamos. */
 export function suelo(x, z, y) {
-  const e = ESCALERA;
-  if (x > e.x0 && x < e.x1 && z > e.z0 && z < e.z1) return ALTO * (e.z1 - z) / (e.z1 - e.z0);
+  if (z > -1.1 && z < 0.05 && x < -1 && x > -5.1) return x < -3.9 ? DESC : DESC + (ALTO - DESC) * (x + 3.9) / 2.9;
+  if (y < 1.7 && x < -3.9 && x > -5.1 && z > -2.5 && z <= -1.1) return DESC * (z + 2.5) / 1.4;
   return y > ALTO / 2 ? ALTO : 0;
 }
 
@@ -119,59 +121,68 @@ export function crearMundo(scene) {
 
   /* ---------- Planta baja ---------- */
   const A = ALTO, T = TECHO;
-  muro('x', 0, -5, 2, 0, A, M.naranja, M.piedra, [ventana(-2.1), puertaH(0.5, 0, 1.1)]);
+  muro('x', 0, -5, 2, 0, A, M.naranja, M.piedra, [ventana(-0.65, 0, 0.6), puertaH(0.5, 0, 1.1)]);
   muro('x', 0, 2, 5.5, 0, A, M.azulejo, M.piedra, [ventana(3.8, 0, 0.8)]);
   muro('z', -5, -6.8, 0, 0, A, M.piedra, M.naranja);
-  muro('x', -6.8, -5, 2, 0, A, M.piedra, M.naranja);
+  muro('x', -6.8, -5, 2, 0, A, M.piedra, M.naranja, [ventana(-2.3, 0, 0.9)]);
   muro('x', -6.8, 2, 5.5, 0, A, M.piedra, M.azulejo);
   muro('z', 5.5, -6.8, 0, 0, A, M.azulejo, M.piedra);
   muro('z', 2, -6.8, 0, 0, A, M.naranja, M.azulejo, [puertaH(-1.8, 0, 1.05)]);
   caja(-5, 5.5, -0.1, 0.01, -6.8, 0.08, M.baldosa);
 
-  // Escalera: peldaños, costado y cierre por detrás
-  const E = ESCALERA, N = 14;
-  for (let i = 0; i < N; i++) {
-    const z = E.z1 - (i + 1) * 4 / N;
-    caja(E.x0, E.x1, 0, A * (i + 1) / N - 0.04, z, z + 4 / N, M.viga);
-  }
-  caja(E.x1 - 0.06, E.x1 + 0.02, 0, A - 0.15, E.z0, E.z1, M.madera, { col: true });
-  caja(E.x0, E.x1, 0, 2.5, E.z0 - 0.06, E.z0, M.naranja, { col: true });
+  // Escalera de madera: peldaños macizos, zanca y barandilla
+  for (let i = 0; i < 4; i++) caja(-5, -3.9, 0, DESC * (i + 1) / 4, -2.5 + i * 0.35, -1.1, M.viga);
+  caja(-5, -3.9, 0, DESC, -1.1, 0, M.viga);
+  const N = 11, paso = 2.9 / N;
+  for (let i = 0; i < N; i++) caja(-3.9 + i * paso, -3.9 + (i + 1) * paso, 0, DESC + (A - DESC) * (i + 1) / N - 0.02, -1.1, 0, M.viga);
+  const zanca = new THREE.Group(); zanca.position.set(-2.45, (A + DESC) / 2, -1.12); zanca.rotation.z = Math.atan2(A - DESC, 2.9); scene.add(zanca);
+  caja(-1.78, 1.78, -0.12, 0.12, -0.03, 0.03, M.madera, { padre: zanca }); caja(-1.75, 1.2, 0.85, 0.93, -0.03, 0.03, M.madera, { padre: zanca });
+  caja(-3.96, -3.86, 0, A, -1.18, -1.08, M.viga); caja(-3.93, -3.87, 0.85, 0.93, -2.5, -1.1, M.madera); caja(-3.93, -3.87, 0, 0.93, -2.55, -2.48, M.madera);
+  chocar(-3.94, -3.86, 0, 1.9, -2.55, -1.05); chocar(-3.9, -1, 0, 2.5, -1.14, -1.06); chocar(-1.04, -0.98, 0, 2.4, -1.1, 0);
 
-  /* ---------- Planta alta ---------- */
+  /* ---------- Planta alta: rellano cuadrado con una puerta en cada pared ----------
+     Según se llega arriba: enfrente, el baño común y la habitación B (verde); en la pared opuesta a la
+     escalera, la A (salmón); a la izquierda, la C (azul). A y B tienen baño propio. */
   const forjado = (x0, x1, z0, z1) => caja(x0, x1, A - 0.16, A, z0, z1, [M.madera, M.madera, M.parquet, M.madera, M.madera, M.madera]);
-  forjado(-3.8, 5.5, -5.2, 0); forjado(-6, 5.5, -6.8, -5.2); forjado(-6, -1, -11, -6.8); forjado(-10, -6, -8.5, -4.2);
-  for (const [x0, x1, z0, z1] of [[-5, 5.5, -6.8, 0], [-6, -5, -6.8, -5.2], [-6, -1, -11, -6.8], [-10, -6, -8.5, -4.2]]) caja(x0, x1, T, T + 0.1, z0, z1, M.yeso);
+  forjado(-5, 5.5, -6.8, -1.1); forjado(-1, 5.5, -1.1, 0); forjado(-7.6, -5, -4.5, -1.1); forjado(-4.4, 2.6, -8.8, -6.8);
+  for (const [x0, x1, z0, z1] of [[-5, 5.5, -6.8, 0], [-7.6, -5, -4.5, -1.1], [-4.4, 2.6, -8.8, -6.8]]) caja(x0, x1, T, T + 0.1, z0, z1, M.yeso);
 
-  muro('x', 0, -5, -3.8, A, T, M.naranja, M.rojo);
-  muro('x', 0, -3.8, -1, A, T, M.azulejo, M.madera);
-  muro('x', 0, -1, 5.5, A, T, M.salmon, M.madera, [ventana(1.2, A, 1.1), ventana(3.9, A, 1.1)]);
-  muro('z', 5.5, -5.2, 0, A, T, M.salmon, M.rojo);
-  muro('z', 5.5, -6.8, -5.2, A, T, M.granate, M.rojo);
-  muro('x', -5.2, -6, -5, A, T, M.granate, M.rojo);
-  muro('x', -5.2, -3.8, -1, A, T, M.granate, M.azulejo, [puertaH(-2.4, A)]);
-  muro('x', -5.2, -1, 5.5, A, T, M.granate, M.salmon, [puertaH(0.2, A)]);
-  muro('x', -6.8, -6, -1, A, T, M.verde, M.granate, [puertaH(-4.4, A)]);
-  muro('x', -6.8, -1, 5.5, A, T, M.rojo, M.granate);
-  muro('z', -5, -5.2, 0, A, T, M.rojo, M.naranja);
-  muro('z', -3.8, -5.2, 0, A, T, M.naranja, M.azulejo);
-  muro('z', -1, -5.2, 0, A, T, M.azulejo, M.salmon);
-  // Habitación C (azul)
-  muro('z', -6, -5.2, -4.2, A, T, M.azul, M.rojo);
-  muro('z', -6, -6.8, -5.2, A, T, M.azul, M.granate, [puertaH(-6, A)]);
-  muro('z', -6, -8.5, -6.8, A, T, M.azul, M.verde);
-  muro('z', -10, -8.5, -4.2, A, T, M.rojo, M.azul);
-  muro('x', -4.2, -10, -6, A, T, M.azul, M.rojo, [ventana(-8, A)]);
-  muro('x', -8.5, -10, -6, A, T, M.rojo, M.azul);
-  // Habitación B (verde)
-  muro('z', -6, -11, -8.5, A, T, M.rojo, M.verde);
-  muro('z', -1, -11, -6.8, A, T, M.verde, M.rojo);
-  muro('x', -11, -6, -1, A, T, M.rojo, M.verde, [ventana(-3.5, A)]);
+  // Fachada
+  muro('x', 0, -5, -1, A, T, M.naranja, M.rojo);
+  muro('x', 0, -1, 0.2, A, T, M.granate, M.madera);
+  muro('x', 0, 0.2, 3, A, T, M.azulejo, M.madera, [ventana(1.4, A, 0.9)]);
+  muro('x', 0, 3, 5.5, A, T, M.azulejo, M.madera, [ventana(4.2, A, 0.9)]);
+  // Hueco de la escalera y barandilla del rellano
+  muro('z', -5, -1.1, 0, A, T, M.rojo, M.naranja);
+  muro('x', -1.1, -7.6, -5, A, T, M.azul, M.rojo, [ventana(-6.4, A, 0.9)]);
+  muro('x', -1.1, -5, -3.4, A, T, M.azul, M.naranja);
+  caja(-3.4, -1, A + 0.9, A + 0.97, -1.14, -1.06, M.madera); for (let x = -3.3; x < -1; x += 0.28) caja(x, x + 0.04, A, A + 0.9, -1.12, -1.08, M.madera);
+  chocar(-3.4, -1, A, A + 1, -1.14, -1.06);
+  // Rellano
+  muro('z', -3.4, -4.5, -1.1, A, T, M.azul, M.granate, [puertaH(-2.6, A)]);
+  muro('x', -4.5, -3.4, 0.2, A, T, M.salmon, M.granate, [puertaH(-1.6, A)]);
+  muro('z', 0.2, -4.5, -1.9, A, T, M.granate, M.verde, [puertaH(-3.2, A)]);
+  muro('z', 0.2, -1.9, 0, A, T, M.granate, M.azulejo, [puertaH(-0.65, A, 0.85)]);
+  // C, azul, sin baño
+  muro('z', -7.6, -4.5, -1.1, A, T, M.rojo, M.azul);
+  muro('x', -4.5, -7.6, -4.4, A, T, M.rojo, M.azul); muro('x', -4.5, -4.4, -3.4, A, T, M.salmon, M.azul);
+  // A, salmón
+  muro('z', -4.4, -8.8, -4.5, A, T, M.rojo, M.salmon);
+  muro('x', -8.8, -4.4, 0.2, A, T, M.rojo, M.salmon, [ventana(-2.9, A, 0.9), ventana(-1.1, A, 1.2)]);
+  muro('z', 0.2, -8.8, -7.9, A, T, M.salmon, M.rojo);
+  muro('z', 0.2, -7.9, -5.6, A, T, M.salmon, M.azulejo, [puertaH(-6.6, A, 0.85)]);
+  muro('z', 0.2, -5.6, -4.5, A, T, M.salmon, M.verde);
+  muro('x', -7.9, 0.2, 2.6, A, T, M.rojo, M.azulejo); muro('z', 2.6, -7.9, -5.6, A, T, M.azulejo, M.rojo);
+  // B, verde
+  muro('x', -5.6, 0.2, 2.6, A, T, M.azulejo, M.verde); muro('x', -5.6, 2.6, 5.5, A, T, M.rojo, M.verde);
+  muro('z', 5.5, -5.6, -1.9, A, T, M.verde, M.rojo, [ventana(-2.9, A, 0.9)]); muro('z', 5.5, -1.9, 0, A, T, M.azulejo, M.rojo);
+  muro('x', -1.9, 0.2, 3, A, T, M.verde, M.azulejo); muro('x', -1.9, 3, 5.5, A, T, M.verde, M.azulejo, [puertaH(4.2, A, 0.85)]);
+  muro('z', 3, -1.9, 0, A, T, M.azulejo, M.azulejo);
 
   // Vigas vistas, como en las fotos
-  for (let x = -3.2; x < 5.4; x += 1.2) caja(x, x + 0.13, A - 0.32, A - 0.16, -6.8, 0, M.viga);
-  for (let x = -0.4; x < 5.4; x += 1) caja(x, x + 0.13, T - 0.16, T, -5.2, 0, M.viga);
-  for (let x = -5.5; x < -1; x += 1) caja(x, x + 0.13, T - 0.16, T, -11, -6.8, M.viga);
-  for (let x = -9.5; x < -6; x += 1) caja(x, x + 0.13, T - 0.16, T, -8.5, -4.2, M.viga);
+  for (let x = -4.4; x < 5.4; x += 1.2) caja(x, x + 0.13, A - 0.32, A - 0.16, -6.8, x < -1 ? -1.2 : 0, M.viga);
+  for (let x = -4; x < 5.4; x += 1) caja(x, x + 0.13, T - 0.16, T, x < 2.5 ? -8.7 : -5.5, 0, M.viga);
+  for (let x = -7; x < -5; x += 1) caja(x, x + 0.13, T - 0.16, T, -4.4, -1.2, M.viga);
 
   /* ---------- Puertas ---------- */
   function puerta(eje, fijo, centro, y, w, sentido) {
@@ -197,23 +208,42 @@ export function crearMundo(scene) {
   }
   const puertas = {
     entrada: puerta('x', 0, 0.5, 0, 1.1, 1),
-    bano: puerta('x', -5.2, -2.4, A, 1, -1),
-    A: puerta('x', -5.2, 0.2, A, 1, -1),
-    B: puerta('x', -6.8, -4.4, A, 1, 1),
-    C: puerta('z', -6, -6, A, 1, -1),
+    bano: puerta('z', 0.2, -0.65, A, 0.85, 1),
+    A: puerta('x', -4.5, -1.6, A, 1, 1),
+    B: puerta('z', 0.2, -3.2, A, 1, 1),
+    C: puerta('z', -3.4, -2.6, A, 1, -1),
+    banoA: puerta('z', 0.2, -6.6, A, 0.85, 1),
+    banoB: puerta('x', -1.9, 4.2, A, 0.85, -1),
   };
   const llaves = new THREE.Group(); puertas.entrada.hoja.add(llaves);
   caja(0.9, 0.96, 1.1, 1.13, 0.035, 0.1, M.metal, { padre: llaves });
   caja(0.91, 0.95, 0.96, 1.1, 0.08, 0.09, color(0xd9b24a, { emissive: 0x3a2a08 }), { padre: llaves });
 
   // Línea de luz bajo la puerta de la C
-  const rendija = caja(-5.91, -5.75, A + 0.005, A + 0.03, -6.47, -5.53, brillo(0xffc766));
+  const rendija = caja(-3.31, -3.15, A + 0.005, A + 0.03, -3.07, -2.13, brillo(0xffc766));
   rendija.visible = false;
 
   /* ---------- Muebles ---------- */
-  const cuadro = (n, w, h, x, y, z, ry) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(foto(n), 0)); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  /* Marcos: `fotos` va de lo normal a lo que no debería estar ahí. El guion los cambia cuando no miras. */
+  const texFoto = {}; const tex = n => texFoto[n] ||= foto(n);
+  const marcos = {};
+  const marco = (id, w, h, x, y, z, ry, fotos) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+    caja(-w / 2 - 0.05, w / 2 + 0.05, -h / 2 - 0.05, h / 2 + 0.05, -0.02, 0.02, M.viga, { padre: g });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(fotos[0]), emissive: 0xffffff, emissiveIntensity: 0.06 }));
+    m.material.emissiveMap = m.material.map; m.position.z = 0.025; g.add(m);
+    marcos[id] = { pos: g.position, fotos, foto: fotos[0], poner(n) { this.foto = n; m.material.map = m.material.emissiveMap = tex(n); } };
+    fotos.forEach(tex);
   };
+  const mm = n => 'marcos/' + n;
+  marco('comedor', 1.2, 0.9, 1.88, 1.75, -4.3, -Math.PI / 2, ['cuadro1', mm('cudillero'), mm('saludo')]);
+  marco('tele', 0.8, 0.6, -0.8, 1.75, -6.69, 0, ['cuadro2', mm('roge-lago'), mm('carroza')]);
+  marco('rellano1', 0.6, 0.8, -2.75, A + 1.6, -4.39, 0, [mm('vistas'), mm('santuario'), mm('los3')]);
+  marco('rellano2', 0.6, 0.8, -0.45, A + 1.6, -4.39, 0, [mm('senda'), mm('espaldas'), mm('camara')]);
+  marco('rellano3', 0.54, 0.72, -3.29, A + 1.6, -3.85, Math.PI / 2, [mm('puente'), mm('oviedo'), mm('oviedo')]);
+  marco('A', 0.8, 0.6, -4.29, A + 1.75, -7.2, Math.PI / 2, [mm('burro'), mm('burro'), mm('cama')]);
+  marco('B', 0.8, 0.6, 3.2, A + 1.6, -5.49, 0, [mm('lago'), mm('roge-lago'), mm('saludo')]);
+  marco('C', 0.8, 0.6, -6.5, A + 1.65, -4.39, 0, [mm('lago'), mm('oscar-prado'), mm('oscar-sidra')]);
   // Comedor: mesa con sillas, tele, sofá estampado, chimenea, arcón
   const mesa = (x0, x1, z0, z1, y, m) => {
     caja(x0, x1, y + 0.7, y + 0.76, z0, z1, m);
@@ -228,28 +258,34 @@ export function crearMundo(scene) {
   mesa(0.6, 1.7, -5.2, -3.4, 0, M.rojo);
   silla(0.35, -4.8, -Math.PI / 2 + Math.PI); silla(0.35, -3.9, -Math.PI / 2 + Math.PI); silla(1.1, -5.5, 0);
   const flores = mat(cuadricula('#8d8a4a', '#4a5f86', 4), 0.7);
-  caja(-2.9, -0.6, 0, 0.45, -6.7, -5.95, flores, { col: true }); caja(-2.9, -0.6, 0.45, 0.95, -6.7, -6.5, flores);
+  caja(-4.9, -4.1, 0, 0.45, -5.7, -3.5, flores, { col: true }); caja(-4.92, -4.7, 0.45, 0.95, -5.7, -3.5, flores);
+  for (const z of [-5.82, -3.5]) caja(-4.9, -4.1, 0, 0.62, z, z + 0.12, M.rojo);
+  caja(-2.2, -1.5, 0, 0.45, -5.9, -5.2, flores, { col: true }); caja(-2.2, -1.5, 0.45, 1, -5.9, -5.7, flores);
+  caja(-3.5, -2.8, 0.4, 0.46, -5, -4.1, M.rojo); caja(-3.2, -3.1, 0, 0.4, -4.6, -4.5, M.rojo); chocar(-3.5, -2.8, 0, 0.46, -5, -4.1);
+  caja(-4.93, -4.91, 1.2, 2.3, -5.6, -3, M.piedra);
   caja(0.4, 1.7, 0, 0.75, -6.7, -6.25, M.madera, { col: true }); caja(0.6, 1.5, 0.82, 1.35, -6.55, -6.48, M.negro);
   caja(-4.7, -3.5, 0, 1.15, -6.72, -6.2, M.yeso, { col: true }); caja(-4.45, -3.75, 0.1, 0.75, -6.21, -6.18, M.negro);
   const fuego = caja(-4.3, -3.9, 0.12, 0.38, -6.18, -6.16, brillo(0xff7a1e));
-  caja(-1.5, -0.5, 0, 0.55, -0.6, -0.1, M.viga, { col: true });
-  cuadro('cuadro1', 1.2, 0.9, 1.9, 1.75, -4.3, -Math.PI / 2); cuadro('cuadro2', 0.8, 0.6, -1.7, 1.75, -6.7, 0);
+  caja(-2.7, -1.8, 0, 0.55, -1.65, -1.16, M.viga, { col: true });
   // Cocina
   caja(4.85, 5.4, 0, 0.9, -6.1, -0.7, M.cemento, { col: true }); caja(2.75, 5.4, 0, 0.9, -6.7, -6.1, M.cemento, { col: true });
   caja(4.83, 4.86, 0.1, 0.75, -3.4, -2.8, M.blanco); caja(4.83, 4.86, 0.1, 0.8, -4.3, -3.7, M.negro);
   caja(4.95, 5.35, 0.9, 1.2, -2.2, -1.8, M.metal); caja(5, 5.4, 1.6, 2.2, -4.4, -3.6, M.rojo);
   caja(2.1, 2.7, 0, 1.8, -6.7, -6.05, M.blanco, { col: true });
   mesa(3, 4, -4.4, -3.2, 0, M.yeso);
-  // Baño
-  caja(-3.7, -2.9, A, A + 0.55, -2, -0.1, M.blanco, { col: true }); caja(-1.6, -1.1, A, A + 0.85, -3.6, -2.9, M.blanco, { col: true });
-  caja(-1.5, -1.1, A, A + 0.42, -1.6, -1.1, M.blanco, { col: true }); caja(-1.12, -1.09, A + 1.2, A + 2, -3.6, -2.9, color(0x8fa3a8));
+  // Baños
+  const espejo = color(0x8fa3a8);
+  caja(2.15, 2.9, A, A + 0.55, -1.8, -0.1, M.blanco, { col: true }); caja(0.9, 1.5, A, A + 0.85, -1.82, -1.4, M.blanco, { col: true });
+  caja(1.6, 2, A, A + 0.42, -0.6, -0.1, M.blanco, { col: true }); caja(0.95, 1.45, A + 1.2, A + 1.9, -1.82, -1.8, espejo);
+  caja(5, 5.42, A, A + 0.85, -1.2, -0.6, M.blanco, { col: true }); caja(5.39, 5.41, A + 1.2, A + 1.9, -1.2, -0.6, espejo); caja(3.1, 3.5, A, A + 0.42, -0.6, -0.1, M.blanco, { col: true });
+  caja(1.8, 2.5, A, A + 0.55, -7.8, -5.7, M.blanco, { col: true }); caja(0.9, 1.5, A, A + 0.85, -7.82, -7.4, M.blanco, { col: true }); caja(0.95, 1.45, A + 1.2, A + 1.9, -7.82, -7.8, espejo);
   // Armarios
   const armMat = mat(foto('armario'), 0);
   const armario = (x0, x1, z0, z1, cara) => {
     const m = Array(6).fill(M.viga); m[cara] = armMat;
     caja(x0, x1, A, A + 2, z0, z1, m, { col: true });
   };
-  armario(-0.9, -0.35, -3, -1.6, 0); armario(-1.6, -1.1, -10.4, -9.2, 1); armario(-7.4, -6.3, -8.4, -7.9, 4);
+  armario(-0.45, 0.1, -8.65, -7.4, 1); armario(1, 2.1, -5.5, -4.95, 4); armario(-5.3, -4.2, -4.4, -3.9, 4);
 
   const cojin = color(0xcfc9b8);
   /** Cama con la cabecera hacia +x (o hacia -x con giro). Centro en (x, z). */
@@ -265,7 +301,7 @@ export function crearMundo(scene) {
     const cm = { g, col: c, mover(nx, nz) { g.position.x = nx; g.position.z = nz; c.x0 = nx - 1; c.x1 = nx + 1; c.z0 = nz - w / 2; c.z1 = nz + w / 2; } };
     cm.mover(x, z); return cm;
   }
-  const camas = { A: cama(4.35, -3.9, 'colcha-a'), B: cama(-4.85, -9.6, 'colcha-b', Math.PI), C: cama(-8.85, -6.1, 'colcha-c', Math.PI) };
+  const camas = { A: cama(-3.3, -7.9, 'colcha-a', Math.PI), B: cama(4.36, -4.6, 'colcha-b'), C: cama(-6.5, -2.8, 'colcha-c', Math.PI) };
 
   /* ---------- Exterior ---------- */
   caja(-40, 45, -0.3, -0.02, -0.1, 60, M.hierba);
@@ -276,7 +312,7 @@ export function crearMundo(scene) {
   mesa(3, 4.6, 0.7, 1.5, 0, M.madera); caja(3, 4.6, 0.38, 0.44, 1.75, 2, M.madera); 
   // Monte y terraza a la izquierda, a la altura de la planta alta
   const cuesta = [M.piedra, M.piedra, M.hierba, M.piedra, M.piedra, M.piedra];
-  caja(-30, -5.15, 0, A - 0.18, -30, -4.2, cuesta); caja(-5.15, 25, 0, A - 0.3, -30, -6.95, cuesta);
+  caja(-30, -5.15, 0, A - 0.18, -30, -4.2, cuesta); caja(-5.15, 2, 0, A - 0.3, -30, -9.3, cuesta); caja(2, 25, 0, A - 0.3, -30, -6.95, cuesta);
   caja(-30, -5.15, 0, 2.4, -4.2, 3, cuesta); caja(-30, -7.2, 0, 1.6, 3, 8, cuesta);
   for (let i = 0; i < 8; i++) caja(-7.2, -5.2, 0, 2.4 - i * 0.3, 3 + i * 0.35, 3.35 + i * 0.35, M.cemento);
   caja(-9.2, -7.8, 3.05, 3.2, -1.6, -0.4, M.piedra); caja(-8.8, -8.2, 2.4, 3.05, -1.3, -0.7, M.piedra);
@@ -290,7 +326,7 @@ export function crearMundo(scene) {
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: x1 - x0, bevelEnabled: false }), new THREE.MeshLambertMaterial({ map: t }));
     m.rotation.y = -Math.PI / 2; m.position.set(x1, T + 0.1, 0); scene.add(m);
   };
-  tejado(-5.4, 5.9, -7.2, 0.7, 1.5); tejado(-10.3, -5.4, -8.8, -3.8, 1); tejado(-6.2, -0.8, -11.3, -6.9, 1.1);
+  tejado(-5.4, 5.9, -9.2, 0.7, 1.8); tejado(-8, -5.4, -5, -0.6, 1);
   // Trastero de piedra enfrente, con la puerta entreabierta
   caja(-6.4, -4.3, 0, 2.7, 13.6, 18, M.piedra); caja(-3.3, -0.6, 0, 2.7, 13.6, 18, M.piedra); caja(-4.3, -3.3, 2.05, 2.7, 13.6, 18, M.piedra);
   caja(-4.3, -3.3, 0, 2.05, 14.4, 14.5, M.negro); caja(-6.7, -0.3, 2.7, 2.85, 13.2, 18.3, M.teja);
@@ -327,7 +363,7 @@ export function crearMundo(scene) {
     return g;
   }
   const burro = hacerBurro(1.1); burro.position.set(-9.5, 2.6, -3.2);
-  const sombra = hacerBurro(1.1); sombra.rotation.y = Math.PI; sombra.visible = false;
+  const sombra = hacerBurro(1.1); sombra.visible = false;
 
   // Coche aparcado de cara a la casa, puertas abiertas
   const rojoCoche = color(0x8f1f1a);
@@ -353,9 +389,10 @@ export function crearMundo(scene) {
   /* ---------- Luces ---------- */
   const punto = (c, x, y, z, d) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); scene.add(l); return l; };
   const luces = {
-    comedor: punto(0xffa64d, -1.2, 2.2, -3.2, 9), cocina: punto(0xffc98a, 3.7, 2.2, -3, 6),
-    pasillo: punto(0xffa64d, -2.5, A + 2.2, -6, 6), bano: punto(0xfff0d0, -2.3, A + 2.2, -2.5, 4.5),
-    A: punto(0xffa64d, 2, A + 2.1, -2.6, 7), B: punto(0xffa64d, -3.5, A + 2.1, -9, 6), C: punto(0xffc070, -7.8, A + 2.1, -6.3, 6),
+    comedor: punto(0xffa64d, -1.4, 2.2, -3.6, 9), cocina: punto(0xffc98a, 3.7, 2.2, -3, 6),
+    pasillo: punto(0xffa64d, -1.5, A + 2.2, -2.8, 6), bano: punto(0xfff0d0, 1.4, A + 2.2, -0.95, 4),
+    A: punto(0xffa64d, -2, A + 2.1, -6.4, 7), B: punto(0xffa64d, 2.9, A + 2.1, -3.7, 6), C: punto(0xffc070, -5.3, A + 2.1, -2.7, 6),
+    banoA: punto(0xfff0d0, 1.2, A + 2.2, -6.7, 3.5), banoB: punto(0xfff0d0, 4.2, A + 2.2, -0.95, 3.5),
   };
   const bombillas = {};
   for (const k in luces) {
@@ -365,40 +402,112 @@ export function crearMundo(scene) {
   const faros = new THREE.SpotLight(0xffe6b0, 0, 24, 0.62, 0.6, 1); faros.position.set(4.6, 0.7, 7.9); faros.target.position.set(2, 1.6, 0); scene.add(faros, faros.target);
   const cielo = new THREE.HemisphereLight(0x51719f, 0x18202a, 1); scene.add(cielo);
 
-  /* ---------- Personajes ---------- */
-  function cara(piel, dormido, barba) {
-    return lienzo(16, 16, g => {
-      g.fillStyle = piel; g.fillRect(0, 0, 16, 16);
-      if (barba) { g.fillStyle = 'rgba(40,25,20,.35)'; g.fillRect(2, 11, 12, 5); }
-      g.fillStyle = '#2a1a14'; g.fillRect(2, 4, 4, 1); g.fillRect(10, 4, 4, 1);
-      if (dormido) { g.fillRect(3, 7, 3, 1); g.fillRect(10, 7, 3, 1); }
-      else { g.fillStyle = '#fff'; g.fillRect(2, 6, 4, 4); g.fillRect(10, 6, 4, 4); g.fillStyle = '#100a08'; g.fillRect(4, 7, 1, 2); g.fillRect(11, 7, 1, 2); }
-      g.fillStyle = '#7a3530'; g.fillRect(6, 12, 4, 1);
+  /* ---------- Personajes: caricaturas con sus rasgos (pelo, barba, pendientes, ropa del viaje) ---------- */
+  /** Caja de esquinas redondeadas: r=0 caja, r=1 elipsoide. */
+  function bola(w, h, d, r, m, x, y, z, padre) {
+    const geo = new THREE.BoxGeometry(2, 2, 2, 7, 7, 7), p = geo.attributes.position, nn = geo.attributes.normal, a = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      a.fromBufferAttribute(p, i); q.copy(a).normalize();
+      nn.setXYZ(i, ...q.clone().lerp(new THREE.Vector3().fromBufferAttribute(nn, i), 1 - r).normalize().toArray());
+      a.lerp(q, r); p.setXYZ(i, a.x * w / 2, a.y * h / 2, a.z * d / 2);
+    }
+    const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); padre.add(k); return k;
+  }
+  /** Cara dibujada en 64x64. */
+  function cara(f, cerrados) {
+    return lienzo(64, 64, g => {
+      const el = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+      g.fillStyle = f.piel; g.fillRect(0, 0, 64, 64);
+      el(13, 40, 8, 6, f.mejilla); el(51, 40, 8, 6, f.mejilla);
+      if (f.barba) {
+        g.save(); g.globalAlpha = f.barba; g.fillStyle = '#2a1d18';
+        g.beginPath(); g.moveTo(0, 34); g.quadraticCurveTo(10, 46, 20, 45); g.quadraticCurveTo(32, 39, 44, 45); g.quadraticCurveTo(54, 46, 64, 34); g.lineTo(64, 64); g.lineTo(0, 64); g.fill(); g.restore();
+        for (let i = 0; i < 260 * f.barba; i++) { g.fillStyle = 'rgba(25,15,12,.35)'; g.fillRect(azar() * 64, 45 + azar() * 19, 1, 1); }
+      }
+      for (const s of [-1, 1]) {
+        const x = 32 + s * 13;
+        if (cerrados) { g.strokeStyle = '#2a1712'; g.lineWidth = 2; g.beginPath(); g.arc(x, 27, 5.5, 0.3, 2.8); g.stroke(); }
+        else {
+          const a = f.ojo;
+          el(x, 29, 7, a, '#f4efe8'); el(x, 29, 3.3, Math.min(a, 3.6), f.iris); el(x, 29, 1.7, 1.9, '#0c0706'); g.fillStyle = '#fff'; g.fillRect(x - 2, 27, 1, 1);
+          g.strokeStyle = '#20120e'; g.lineWidth = f.pestanas ? 2.4 : 1.6; g.beginPath(); g.ellipse(x, 29, 7, a, 0, Math.PI, 2 * Math.PI); g.stroke();
+          if (f.pestanas) { g.beginPath(); g.moveTo(x + s * 6.5, 28); g.lineTo(x + s * 9, 25); g.stroke(); }
+        }
+        g.strokeStyle = f.pelo; g.lineWidth = f.ceja; g.beginPath(); g.moveTo(x - s * 7, 21.5); g.quadraticCurveTo(x + s * 2, f.arco, x + s * 9, 21.5); g.stroke();
+      }
+      g.strokeStyle = 'rgba(90,45,30,.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(34, 28); g.lineTo(36, 40); g.quadraticCurveTo(32, 43, 28, 40.5); g.stroke();
+      if (f.sonrisa) {
+        g.fillStyle = f.labio; g.beginPath(); g.moveTo(21, 48); g.quadraticCurveTo(32, 51, 43, 48); g.quadraticCurveTo(32, 61, 21, 48); g.fill();
+        g.fillStyle = '#f6f2ea'; g.beginPath(); g.moveTo(23.5, 49.3); g.quadraticCurveTo(32, 51.5, 40.5, 49.3); g.quadraticCurveTo(32, 56.5, 23.5, 49.3); g.fill();
+      } else { el(32, 50, f.boca, 1.7, f.labio); el(32, 52, f.boca - 2, 1.5, f.labio); g.fillStyle = 'rgba(60,20,18,.8)'; g.fillRect(32 - f.boca, 50, f.boca * 2, 1); }
     });
   }
-  function muneco({ ropa, pantalon, barba, melena }) {
-    const g = new THREE.Group(); scene.add(g);
-    const r = color(ropa), pa = color(pantalon), pelo = color(0x1c1310), piel = color(0xd09a78), o = { padre: g };
-    caja(-0.17, -0.02, 0, 0.8, -0.09, 0.09, pa, o); caja(0.02, 0.17, 0, 0.8, -0.09, 0.09, pa, o);
-    caja(-0.22, 0.22, 0.8, 1.38, -0.13, 0.13, r, o); caja(-0.32, -0.22, 0.8, 1.36, -0.08, 0.08, r, o); caja(0.22, 0.32, 0.8, 1.36, -0.08, 0.08, r, o);
-    const cab = new THREE.Group(); cab.position.y = 1.4; g.add(cab);
-    const carasMat = { abierta: new THREE.MeshLambertMaterial({ map: cara('#d09a78', false, barba) }), dormida: new THREE.MeshLambertMaterial({ map: cara('#d09a78', true, barba) }) };
-    const h = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.3, 0.26), [piel, piel, piel, piel, carasMat.abierta, piel]); h.position.y = 0.16; cab.add(h);
-    caja(-0.15, 0.15, 0.27, 0.35, -0.15, 0.14, pelo, { padre: cab }); caja(-0.15, 0.15, melena ? -0.2 : 0.1, 0.3, -0.17, -0.1, pelo, { padre: cab });
+  const cuadros = lienzo(32, 32, g => { g.fillStyle = '#2b4a5e'; g.fillRect(0, 0, 32, 32); g.fillStyle = 'rgba(10,20,40,.55)'; g.fillRect(0, 0, 8, 32); g.fillRect(16, 0, 8, 32); g.fillRect(0, 0, 32, 8); g.fillRect(0, 16, 32, 8); });
+  function persona(f) {
+    const g = new THREE.Group(), cu = new THREE.Group(); scene.add(g); g.add(cu); cu.scale.setScalar(f.alto / 1.74);
+    const ropa = color(f.ropa), hombro = color(f.hombro ?? f.ropa), pant = f.pantalon === 'cuadros' ? new THREE.MeshLambertMaterial({ map: cuadros }) : color(f.pantalon);
+    const pelo = color(f.pelo), piel = color(f.piel), an = f.ancho;
+    const miembro = (x, y, w, l, m, pie) => {
+      const p = new THREE.Group(); p.position.set(x, y, 0); cu.add(p); bola(w, l, w * 1.05, 0.35, m, 0, -l / 2 + 0.03, 0, p);
+      if (pie) bola(0.12, 0.1, 0.27, 0.4, color(f.zapato), 0, -l + 0.03, 0.05, p); else bola(0.085, 0.12, 0.09, 0.6, piel, 0, -l, 0, p);
+      return p;
+    };
+    const piernas = [-1, 1].map(s => miembro(s * 0.095, 0.82, 0.165, 0.8, pant, true));
+    bola(an * 0.86, 0.3, 0.22, 0.35, pant, 0, 0.88, 0, cu); bola(an, 0.58, 0.25, 0.4, ropa, 0, 1.13, 0, cu);
+    bola(an * 1.06, 0.2, 0.24, 0.6, hombro, 0, 1.34, 0, cu);
+    const brazos = [-1, 1].map(s => { const b = miembro(s * (an / 2 + 0.03), 1.37, 0.115, 0.56, ropa); b.rotation.z = s * 0.1; return b; });
+    bola(0.11, 0.14, 0.11, 0.5, piel, 0, 1.44, 0, cu);
+    const cab = new THREE.Group(); cab.position.y = 1.47; cu.add(cab);
+    const abierta = new THREE.MeshLambertMaterial({ map: cara(f, false) }), dormida = new THREE.MeshLambertMaterial({ map: cara(f, true) });
+    const h = bola(f.cara, 0.3, 0.25, 0.42, [piel, piel, piel, piel, abierta, piel], 0, 0.15, 0, cab);
+    for (const s of [-1, 1]) bola(0.03, 0.07, 0.05, 0.6, piel, s * f.cara * 0.49, 0.14, -0.01, cab);
+    const aro = color(f.aro ?? 0, { emissive: f.aro ?? 0, emissiveIntensity: 0.25 });
+    const B = (w, hh, d, x, y, z, r = 0.6, m = pelo) => bola(w, hh, d, r, m, x, y, z, cab);
+    f.peinado(B, { cab, aro, color });
     const capucha = new THREE.Group(); cab.add(capucha); capucha.visible = false;
-    caja(-0.19, 0.19, 0.3, 0.38, -0.2, 0.17, r, { padre: capucha }); caja(-0.19, 0.19, -0.02, 0.3, -0.21, -0.13, r, { padre: capucha });
-    for (const x of [-0.19, 0.14]) caja(x, x + 0.05, -0.02, 0.32, -0.2, 0.17, r, { padre: capucha });
-    const movil = caja(0.2, 0.34, 0.98, 1.2, 0.13, 0.15, brillo(0x9fc4ff), o); movil.visible = false;
+    bola(0.33, 0.12, 0.33, 0.6, ropa, 0, 0.32, -0.02, capucha); bola(0.33, 0.42, 0.14, 0.5, ropa, 0, 0.14, -0.13, capucha);
+    for (const s of [-1, 1]) bola(0.07, 0.4, 0.28, 0.5, ropa, s * 0.145, 0.13, -0.01, capucha);
+    const movil = caja(-0.04, 0.04, -0.68, -0.52, 0.04, 0.055, brillo(0x9fc4ff), { padre: brazos[1] }); movil.visible = false;
     return {
-      g, cab, capucha, movil,
-      ojos(abiertos) { h.material[4] = abiertos ? carasMat.abierta : carasMat.dormida; },
-      dePie(x, y, z, ry = 0) { g.rotation.set(0, ry, 0); g.position.set(x, y, z); cab.rotation.set(0, 0, 0); g.visible = true; },
-      /** Tumbado boca arriba en una cama de altura `y`; `cabeza` = +1/-1 según a qué lado de x queda la cabeza. */
-      tumbado(x, y, z, cabeza) { g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2, -cabeza * Math.PI / 2, 0); g.position.set(x - cabeza * 0.85, y, z); cab.rotation.set(0, 0, 0); g.visible = true; },
+      g, cab, capucha, movil, piernas, brazos, cu, atento: true,
+      ojos(si) { h.material[4] = si ? abierta : dormida; },
+      andar(k) { const a = Math.sin(k) * 0.5; piernas[0].rotation.x = a; piernas[1].rotation.x = -a; brazos[0].rotation.x = -a * 0.7; brazos[1].rotation.x = a * 0.7; },
+      dePie(x, y, z, ry = 0) { g.rotation.set(0, ry, 0); g.position.set(x, y, z); cab.rotation.set(0, 0, 0); this.andar(0); this.atento = true; g.visible = true; },
+      /** Tumbado boca arriba; `cabeza` = +1/-1 según a qué lado de x queda la cabeza. */
+      tumbado(x, y, z, cabeza) { g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2, -cabeza * Math.PI / 2, 0); g.position.set(x - cabeza * 0.85, y, z); cab.rotation.set(0, 0, 0); this.andar(0); this.atento = false; g.visible = true; },
     };
   }
-  const oscar = muneco({ ropa: 0x4c6b45, pantalon: 0x23283a, barba: true });
-  const roge = muneco({ ropa: 0xa8402c, pantalon: 0x1b1b22, melena: true });
+  const hugo = persona({ alto: 1.78, ancho: 0.42, cara: 0.235, piel: '#c98f6b', mejilla: 'rgba(170,90,65,.25)', pelo: '#15100f', iris: '#4a2c18', ojo: 4.2, ceja: 3.2, arco: 17.5, barba: 0.28, labio: '#a85f56', boca: 7,
+    ropa: 0x23292d, hombro: 0x4d595c, pantalon: 'cuadros', zapato: 0xc9c9c4, aro: 0xc8ccd2,
+    peinado(B, { cab, aro }) { // lados cortos, flequillo ondulado, aros
+      B(0.245, 0.17, 0.2, 0, 0.23, -0.045, 0.5);
+      for (const [x, y, z, t] of [[-0.085, 0.31, 0.06, 0.11], [0, 0.325, 0.08, 0.12], [0.085, 0.31, 0.06, 0.11], [-0.05, 0.335, -0.02, 0.14], [0.05, 0.335, -0.02, 0.14], [0, 0.32, -0.09, 0.15], [-0.065, 0.275, 0.115, 0.065], [0.02, 0.28, 0.122, 0.07], [0.08, 0.28, 0.11, 0.06]]) B(t, t * 0.8, t, x, y, z, 0.8);
+      for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 5, 12), aro); a.position.set(s * 0.122, 0.085, 0); a.rotation.y = Math.PI / 2; cab.add(a); }
+    } });
+  const oscar = persona({ alto: 1.82, ancho: 0.46, cara: 0.225, piel: '#d3a181', mejilla: 'rgba(180,100,80,.2)', pelo: '#17110f', iris: '#5a3a22', ojo: 4, ceja: 3.6, arco: 18.5, barba: 0.42, labio: '#a5645c', boca: 7.5,
+    ropa: 0x2d3035, pantalon: 0x4a4d52, zapato: 0x26262a,
+    peinado(B) { // corto por los lados y tupé hacia arriba
+      B(0.236, 0.18, 0.21, 0, 0.23, -0.04, 0.45); B(0.215, 0.09, 0.22, 0, 0.3, -0.005, 0.7);
+      for (const [x, t] of [[-0.075, 0.06], [-0.03, 0.075], [0.02, 0.085], [0.07, 0.07]]) B(0.065, t, 0.1, x, 0.315, 0.075, 0.85).rotation.set(-0.5, 0, -x * 3);
+    } });
+  const roge = persona({ alto: 1.67, ancho: 0.36, cara: 0.215, piel: '#dba98a', mejilla: 'rgba(205,105,90,.3)', pelo: '#2c1813', iris: '#4b2d1b', ojo: 4.4, ceja: 2.6, arco: 17, barba: 0, pestanas: true, labio: '#b5605c', sonrisa: true,
+    ropa: 0x61404a, pantalon: 0x3a2526, zapato: 0x2a2425,
+    peinado(B, { color }) { // melena larga con raya en medio y gafas de sol en la cabeza
+      B(0.245, 0.14, 0.25, 0, 0.275, -0.015, 0.6); B(0.27, 0.5, 0.11, 0, 0.05, -0.115, 0.4);
+      for (const s of [-1, 1]) { B(0.065, 0.5, 0.17, s * 0.122, 0.03, -0.02, 0.5); B(0.06, 0.12, 0.05, s * 0.085, 0.25, 0.1, 0.7); }
+      const n = color(0x0b0b0d); for (const s of [-1, 1]) B(0.095, 0.055, 0.03, s * 0.055, 0.335, 0.095, 0.5, n); B(0.2, 0.012, 0.02, 0, 0.345, 0.1, 0.2, n);
+    } });
+  const lidia = persona({ alto: 1.68, ancho: 0.35, cara: 0.212, piel: '#d9a88b', mejilla: 'rgba(200,110,95,.25)', pelo: '#1a1110', iris: '#3d2416', ojo: 5.4, ceja: 2.6, arco: 16.5, barba: 0, pestanas: true, labio: '#b8646a', boca: 5.5,
+    ropa: 0x9a93a6, pantalon: 0x7d768c, zapato: 0xd8d8d0, aro: 0xd9b24a,
+    peinado(B, { aro }) { // pelo recogido y pendientes dorados
+      B(0.238, 0.16, 0.24, 0, 0.255, -0.03, 0.6); B(0.23, 0.2, 0.1, 0, 0.17, -0.1, 0.5); B(0.13, 0.13, 0.13, 0, 0.36, -0.13, 0.9);
+      for (const s of [-1, 1]) B(0.012, 0.07, 0.012, s * 0.11, 0.065, 0.005, 0.3, aro);
+    } });
+  { // Muleta en la mano derecha y venda en el pie
+    const m = new THREE.Group(); m.position.set(-0.3, 0, 0.06); lidia.cu.add(m);
+    caja(-0.015, 0.015, 0, 1.15, -0.015, 0.015, M.metal, { padre: m }); caja(-0.02, 0.02, 0.78, 0.82, -0.02, 0.14, color(0x2f5d8a), { padre: m }); caja(-0.05, 0.05, 1.08, 1.2, -0.05, 0.02, color(0x2f5d8a), { padre: m });
+    bola(0.15, 0.26, 0.19, 0.4, M.blanco, 0, -0.64, 0.01, lidia.piernas[1]); lidia.g.visible = false;
+  }
 
-  return { lejos, muros, puertas, llaves, rendija, camas, bultos, burro, sombra, faros, faroMat, luces, bombillas, cielo, luzLejana, fuego, coche, oscar, roge };
+  return { lejos, muros, puertas, llaves, rendija, camas, bultos, burro, sombra, faros, faroMat, luces, bombillas, cielo, luzLejana, fuego, coche, marcos, hugo, oscar, roge, lidia };
 }
