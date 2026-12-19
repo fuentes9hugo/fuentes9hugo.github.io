@@ -455,17 +455,17 @@ function dormirTodos() {
 
 /** Cena, peli y apagón. El susto es el burro. */
 async function apagon() {
-  yo.quieto = true; await negro(true, 1); await cartel(`Para relajarnos, pusimos una peli. ${TU === 'Oscar' ? 'La elegiste tú' : 'La eligió Oscar'}. Era de miedo.`, 4);
+  yo.quieto = true; await negro(true, 1); await cartel(`Para relajarnos, pusimos una peli. ${TU === 'Roge' ? 'La elegiste tú' : 'La eligió Roge'}. Era de miedo.`, 4);
   compi.sentado(-1.85, -5.35, 0.9); otro.sentado(-4.35, -4.6, 1.75);
   encender('tele'); W.pantalla.visible = true; yo.luz = false; est.cielo = 0.3;
   yo.p.set(-0.9, 0, -2.9); yo.camFija = new THREE.Vector3(-0.9, 1.35, -2.9); yo.yaw = haciaYaw(1.05, -6.5); yo.pitch = -0.04;
   let peli = true;
   (async () => { while (peli) { est.luz.tele = 0.5 + Math.random() * 0.8; W.pantalla.material.color.setHSL(0.58, 0.35, 0.35 + est.luz.tele * 0.3); await esperar(0.12 + Math.random() * 0.5); } })();
   await negro(false, 1); await esperar(1.2);
-  await decir(OTRO, '¿Por qué vemos esto? ¿AQUÍ?'); await decir('Oscar', 'Relajaos, que es una peli.'); await esperar(1);
+  await decir(TU === 'Hugo' ? 'Oscar' : 'Hugo', '¿Por qué vemos esto? ¿AQUÍ?'); await decir('Roge', 'Relajaos, que es una peli.'); await esperar(1);
   peli = false; await esperar(0.55); sonar('interruptor', { vol: 2 }); encender(); W.pantalla.visible = false; ambiente(0.05, 0, 0.12, 0.3); est.cielo = 0.22;
   await esperar(1.6); await oye('silencio. Ni la nevera', 2.2);
-  await decir('Oscar', 'Yo no he tocado nada.', 2); await decir(OTRO, TU === 'Oscar' ? 'Ve tú, que la peli es tuya.' : TU === 'Roge' ? 'Ve tú, que eres la valiente.' : 'Ve tú, que eres el valiente.', 2.2);
+  await decir('Oscar', 'Yo no he tocado nada.', 2); await decir(OTRO, TU === 'Roge' ? 'Ve tú, que la peli es tuya.' : 'Ve tú, que eres el valiente.', 2.2);
   yo.camFija = null; yo.quieto = false; yo.luz = true;
   objetivo('Sube los plomos: la caja está junto a la puerta de entrada');
   hasta(() => yo.p.z > -2.2).then(() => sonar('crujido', { pos: [-4, 3, -3], vol: 1.2 }));
