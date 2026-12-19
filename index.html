@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expedición Asturias '26</title>
-  <meta name="description" content="Hugo, Roge y Oscar contra Asturias. Osos, sidra, cachopos y una baja por esguince. Despegue: domingo 13 de diciembre, 09:05.">
+  <meta name="description" content="Hugo, Roge y Oscar fueron a Asturias y volvieron los tres. Cinco días de lagos, cachopos, una osa y una casa con demasiados ruidos.">
   <meta property="og:title" content="Expedición Asturias '26">
-  <meta property="og:description" content="Osos, sidra, cachopos y una baja por esguince. Despegue: 13 DIC · 09:05.">
-  <meta property="og:image" content="img/web/covadonga.jpg">
+  <meta property="og:description" content="Fuimos tres y volvimos tres. Lagos, cachopos, una osa y una casa con demasiados ruidos.">
+  <meta property="og:image" content="img/web/viaje/covadonga-3.jpg">
   <meta name="theme-color" content="#0d2318">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,400..900&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="img/web/covadonga.jpg">
+  <link rel="preload" as="image" href="img/web/viaje/covadonga-3.jpg">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -23,50 +23,51 @@
     <a href="#inicio" class="nav-logo" aria-label="Inicio">AST<span>·</span>26</a>
     <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
     <ul class="nav-links" id="nav-links">
+      <li><a href="#viaje">El viaje</a></li>
+      <li><a href="#galeria">Galería</a></li>
       <li><a href="#tripulacion">Tripulación</a></li>
       <li><a href="#stats">Stats</a></li>
       <li><a href="#citas">Citas</a></li>
-      <li><a href="#juego">Juego</a></li>
-      <li><a href="casa.html">La casa 👻</a></li>
       <li><a href="#apuestas">Apuestas</a></li>
-      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#juego">El oso</a></li>
+      <li class="nav-casa"><a href="casa.html"><span aria-hidden="true">👻</span> La casa <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></li>
     </ul>
   </nav>
 
   <!-- ============ HERO ============ -->
   <header class="hero" id="inicio">
     <div class="hero-bg" aria-hidden="true"></div>
-    <canvas class="hero-snow" id="snow" aria-hidden="true"></canvas>
     <div class="hero-shade" aria-hidden="true"></div>
 
     <div class="hero-inner">
-      <p class="eyebrow hero-eyebrow"><span class="dot"></span> Expedición · Diciembre 2026</p>
+      <p class="eyebrow hero-eyebrow"><span class="dot"></span> Misión cumplida · 13-17 dic 2026</p>
       <h1 class="hero-title" aria-label="Asturias">
         <span class="hero-title-row">
           <span style="--i:0">A</span><span style="--i:1">S</span><span style="--i:2">T</span><span style="--i:3">U</span><span style="--i:4">R</span><span style="--i:5">I</span><span style="--i:6">A</span><span style="--i:7">S</span>
         </span>
         <span class="hero-script">paraíso natural</span>
       </h1>
-      <p class="hero-sub">Tres valientes, una baja por esguince, demasiados cachopos y un oso con hambre. <strong>Lo que pase en Asturias se queda en esta web.</strong></p>
+      <p class="hero-sub">Fuimos tres y volvimos tres. Hubo lagos, cachopos, una osa y una casa en la que dormimos regular. <strong>Salió genial, y ya estamos pensando en repetir.</strong></p>
 
-      <div class="countdown" id="countdown" aria-live="polite">
-        <p class="countdown-label">Despegamos en</p>
-        <div class="countdown-grid">
-          <div class="cd-box"><span class="cd-num" data-unit="d">00</span><span class="cd-unit">días</span></div>
-          <div class="cd-box"><span class="cd-num" data-unit="h">00</span><span class="cd-unit">horas</span></div>
-          <div class="cd-box"><span class="cd-num" data-unit="m">00</span><span class="cd-unit">min</span></div>
-          <div class="cd-box"><span class="cd-num" data-unit="s">00</span><span class="cd-unit">seg</span></div>
-        </div>
-        <p class="countdown-done" hidden>🛬 ¡Ya estamos en Asturias! Que tiemble el oso.</p>
-      </div>
+      <dl class="resumen">
+        <div><dd>5</dd><dt>días</dt></div>
+        <div><dd>3</dd><dt>supervivientes</dt></div>
+        <div><dd>1</dd><dt>osa</dt></div>
+        <div><dd>∞</dd><dt>ganas de repetir</dt></div>
+      </dl>
 
       <div class="hero-cta">
-        <a href="#juego" class="btn btn-primary">🐻 Huye del oso</a>
-        <a href="#apuestas" class="btn btn-ghost">Hacer apuestas</a>
+        <a href="#viaje" class="btn btn-primary">Ver el viaje</a>
+        <a href="#galeria" class="btn btn-ghost">Ir a las fotos</a>
       </div>
     </div>
 
-    <aside class="pass" aria-label="Tarjeta de embarque">
+    <div class="hero-side">
+    <figure class="polaroid">
+      <img src="img/web/viaje/mini/los-3-en-covadonga.jpg" alt="Hugo, Roge y Oscar sentados delante de un lago de Covadonga" width="315" height="560">
+      <figcaption>los tres, enteros</figcaption>
+    </figure>
+    <aside class="pass" aria-label="Tarjeta de embarque, ya usada">
       <div class="pass-main">
         <div class="pass-head">
           <span class="pass-brand">✈ Aerolíneas Cachopo</span>
@@ -92,36 +93,92 @@
         <div class="barcode" aria-hidden="true"></div>
         <span>AST26·OSO·SIDRA</span>
       </div>
+      <span class="pass-sello">Viaje<br>completado</span>
     </aside>
+    </div>
 
-    <a href="#tripulacion" class="scroll-cue" aria-label="Bajar"><span></span></a>
+    <a href="#viaje" class="scroll-cue" aria-label="Bajar"><span></span></a>
   </header>
 
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>Osos</span><span>✦</span><span>Fabada</span><span>✦</span><span>Vacas</span><span>✦</span><span>Orbayu</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
-      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>Osos</span><span>✦</span><span>Fabada</span><span>✦</span><span>Vacas</span><span>✦</span><span>Orbayu</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
+      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>La osa</span><span>✦</span><span>El pie izquierdo</span><span>✦</span><span>El Cares</span><span>✦</span><span>El burro</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
+      <span>Cachopo</span><span>✦</span><span>Sidra</span><span>✦</span><span>La osa</span><span>✦</span><span>El pie izquierdo</span><span>✦</span><span>El Cares</span><span>✦</span><span>El burro</span><span>✦</span><span>Quejas de Roge</span><span>✦</span><span>Covadonga</span><span>✦</span>
     </div>
   </div>
 
   <main>
+    <!-- ============ EL VIAJE ============ -->
+    <section class="section section-paper" id="viaje">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">01</span>
+          <h2 class="section-title">El viaje</h2>
+          <p class="section-lead">Cinco días contados por orden, con los datos que recordamos y alguno que preferiríamos olvidar.</p>
+        </header>
+        <div class="dias" id="dias"></div>
+      </div>
+    </section>
+
+    <!-- ============ GALERÍA ============ -->
+    <section class="section section-dark" id="galeria">
+      <div class="container container-ancho">
+        <header class="section-head" data-reveal>
+          <span class="section-num">02</span>
+          <h2 class="section-title">Galería</h2>
+          <p class="section-lead">Las pruebas del delito. Toca una para verla en grande y pasa a la siguiente con las flechas o con el dedo.</p>
+        </header>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar fotos por día"></div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </section>
+
+    <!-- ============ LA CASA (otra página) ============ -->
+    <a class="casa-banda" href="casa.html" aria-label="Jugar a La casa de la montaña">
+      <svg class="casa-escena" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060c"/><stop offset="1" stop-color="#1d3046"/></linearGradient>
+          <radialGradient id="halo"><stop offset="0" stop-color="#ffc766" stop-opacity=".55"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+          <linearGradient id="niebla" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db4c8" stop-opacity="0"/><stop offset=".6" stop-color="#9db4c8" stop-opacity=".2"/><stop offset="1" stop-color="#9db4c8" stop-opacity="0"/></linearGradient>
+          <clipPath id="marco-ventana"><rect x="1172" y="452" width="62" height="60"/></clipPath>
+        </defs>
+        <rect width="1600" height="800" fill="url(#cielo)"/>
+        <g fill="#dfe8f2"><circle cx="180" cy="120" r="1.6"/><circle cx="420" cy="70" r="1.2"/><circle cx="610" cy="190" r="1.5"/><circle cx="790" cy="90" r="1.8"/><circle cx="960" cy="210" r="1.2"/><circle cx="1130" cy="110" r="1.6"/><circle cx="1510" cy="250" r="1.4"/><circle cx="310" cy="260" r="1.2"/></g>
+        <circle cx="1380" cy="150" r="46" fill="#e8e3d2"/><circle cx="1362" cy="140" r="44" fill="#0a111c"/>
+        <path d="M0 520 190 350 330 440 540 230 700 400 850 310 1040 450 1230 260 1420 420 1600 330V800H0Z" fill="#101e2e"/>
+        <path d="M0 620 240 500 470 590 760 480 1010 580 1290 490 1600 590V800H0Z" fill="#0a1520"/>
+        <rect class="casa-niebla" x="-400" y="430" width="2400" height="240" fill="url(#niebla)"/>
+        <path d="M0 720C300 640 620 690 900 650S1400 620 1600 660V800H0Z" fill="#04080c"/>
+        <g fill="#04080c">
+          <path d="M1010 436 1030 396H1150V372L1170 352H1390L1420 400H1400V660H1030V436Z"/>
+          <rect x="1330" y="318" width="26" height="46"/>
+          <path d="M780 660V616H790V632H850V616H860V632H920V616H930V632H990V616H1000V660H990V642H930V660H920V642H860V660H850V642H790V660Z"/>
+        </g>
+        <g fill="#13202c"><rect x="1070" y="460" width="46" height="50"/><rect x="1300" y="452" width="52" height="60"/><rect x="1290" y="570" width="50" height="90"/></g>
+        <circle class="casa-luz" cx="1203" cy="482" r="190" fill="url(#halo)"/>
+        <g class="casa-luz">
+          <rect x="1172" y="452" width="62" height="60" fill="#ffc766"/>
+          <g clip-path="url(#marco-ventana)"><path class="casa-burro" d="M1186 520V490C1186 480 1189 476 1192 474L1184 448C1190 448 1197 458 1199 470H1207C1209 458 1216 448 1222 448L1214 474C1217 476 1220 480 1220 490V520Z" fill="#140c04"/></g>
+          <path d="M1203 452V512M1172 482H1234" stroke="#04080c" stroke-width="5"/>
+        </g>
+      </svg>
+      <span class="container casa-texto" data-reveal>
+        <span class="casa-kicker">Aparte de la web, hay un juego</span>
+        <span class="casa-titulo">La casa de la montaña</span>
+        <span class="casa-lead">La primera noche en la casa rural, en primera persona y a oscuras. Juega como Hugo, Roge u Oscar y averigua quién anda por el pasillo. Con auriculares es peor, o sea, mejor.</span>
+        <span class="btn btn-primary">Entrar en la casa</span>
+      </span>
+    </a>
+
     <!-- ============ TRIPULACIÓN ============ -->
     <section class="section section-paper" id="tripulacion">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-num">01</span>
+          <span class="section-num">03</span>
           <h2 class="section-title">La tripulación</h2>
-          <p class="section-lead">Tres valientes, una baja y ningún plan claro. Conoce a los que se juegan la vida (y el hígado) en el norte.</p>
+          <p class="section-lead">Los tres que fueron, la que no pudo y lo que hemos aprendido de cada uno.</p>
         </header>
         <div class="crew" id="crew"></div>
-      </div>
-    </section>
-
-    <!-- ============ BANDA ============ -->
-    <section class="band" style="background-image:url('img/web/nature.jpg')" aria-label="Paraíso natural, peligro real">
-      <div class="band-inner" data-reveal>
-        <p class="band-kicker">Aviso a navegantes</p>
-        <p class="band-text">Asturias no se visita.<br><em>Se sobrevive.</em></p>
       </div>
     </section>
 
@@ -129,9 +186,9 @@
     <section class="section section-dark" id="stats">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-num">02</span>
+          <span class="section-num">04</span>
           <h2 class="section-title">Estadísticas oficiales</h2>
-          <p class="section-lead">Datos recogidos con rigor científico por un comité de expertos (Hugo, una tarde, aburrido).</p>
+          <p class="section-lead">Lo que se preveía y lo que pasó. La rayita blanca es la previsión; la barra, la realidad, medida por el mismo comité de expertos (Hugo, otra tarde, aburrido).</p>
         </header>
         <div class="counters" id="counters" data-reveal></div>
         <div class="stats" id="stats-grid"></div>
@@ -143,15 +200,37 @@
     <section class="section section-paper" id="citas">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-num">03</span>
-          <h2 class="section-title">Citas célebres</h2>
-          <p class="section-lead">Lo que dijeron antes de irse. Y, a la vuelta, lo que se arrepienten de haber dicho.</p>
+          <span class="section-num">05</span>
+          <h2 class="section-title">Antes y después</h2>
+          <p class="section-lead">Lo que dijeron antes de irse y lo que declaran a la vuelta, reconstruido de memoria (mala).</p>
         </header>
-        <div class="tabs" role="tablist" data-reveal>
-          <button class="tab is-active" role="tab" aria-selected="true" data-tab="before">Antes del viaje</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="after">Después del viaje</button>
-        </div>
         <div class="quotes" id="quotes"></div>
+      </div>
+    </section>
+
+    <!-- ============ BANDA ============ -->
+    <section class="band" style="background-image:url('img/web/viaje/vistas-en-covadonga.jpg')" aria-label="Aviso para la próxima">
+      <div class="band-inner" data-reveal>
+        <p class="band-kicker">Antes decíamos que Asturias se sobrevive</p>
+        <p class="band-text">Sobrevivimos.<br><em>Queremos más.</em></p>
+      </div>
+    </section>
+
+    <!-- ============ APUESTAS ============ -->
+    <section class="section section-paper" id="apuestas">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-num">06</span>
+          <h2 class="section-title">Se cierra la casa de apuestas</h2>
+          <p class="section-lead">Ya hay resultados. Se paga en cañas, cachopos o favores, y la casa (Hugo) sigue reservándose el derecho a no pagar.</p>
+        </header>
+        <div class="perfecto" id="perfecto" data-reveal></div>
+        <div class="resultados" id="resultados"></div>
+
+        <div class="my-tickets" id="my-tickets" hidden>
+          <h3 class="my-tickets-title">Tus boletos, ya resueltos</h3>
+          <div class="my-tickets-list" id="my-tickets-list"></div>
+        </div>
       </div>
     </section>
 
@@ -159,9 +238,9 @@
     <section class="section section-forest" id="juego">
       <div class="container">
         <header class="section-head" data-reveal>
-          <span class="section-num">04</span>
+          <span class="section-num">07</span>
           <h2 class="section-title">Huye del oso</h2>
-          <p class="section-lead">Elige a tu valiente y corre por los Picos. Coge sidra y cachopos para sacarle ventaja al oso. Si te alcanza, se acabó.</p>
+          <p class="section-lead">La de verdad estaba detrás de una valla. Este no. Elige a tu valiente, coge sidra y cachopos y corre.</p>
         </header>
 
         <div class="game" id="game" data-reveal>
@@ -227,112 +306,14 @@
 
           <div class="records" id="records"></div>
         </div>
-
-        <a class="casa-card" href="casa.html" data-reveal>
-          <span class="casa-card-text">
-            <span class="casa-card-kicker">Segundo juego · Terror (más o menos)</span>
-            <span class="casa-card-title">La casa de la montaña</span>
-            <span>Lo que pasó la primera noche en la casa rural. Mejor con auriculares y a oscuras. Contiene sustos. Y a Oscar.</span>
-          </span>
-          <span class="btn btn-primary">👻 Entrar</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ============ APUESTAS ============ -->
-    <section class="section section-paper" id="apuestas">
-      <div class="container">
-        <header class="section-head" data-reveal>
-          <span class="section-num">05</span>
-          <h2 class="section-title">Casa de apuestas</h2>
-          <p class="section-lead">Cuotas fijadas por expertos independientes (nada independientes). Elige una o varias, juega simple o combinada y genera tu boleto.</p>
-        </header>
-
-        <form class="bets" id="bets-form" autocomplete="off">
-          <div class="bets-list" id="bets-list" data-reveal></div>
-
-          <aside class="slip" data-reveal>
-            <div class="slip-head">
-              <h3>Tu boleto</h3>
-              <span class="slip-count" id="slip-count">0</span>
-            </div>
-            <ul class="slip-items" id="slip-items">
-              <li class="slip-empty">Toca una apuesta para añadirla.</li>
-            </ul>
-
-            <div class="slip-mode" role="radiogroup" aria-label="Tipo de apuesta">
-              <label><input type="radio" name="mode" value="combo" checked><span>Combinada</span></label>
-              <label><input type="radio" name="mode" value="single"><span>Simples</span></label>
-            </div>
-
-            <label class="field">
-              <span>Apostante</span>
-              <select name="bettor" id="bettor">
-                <option value="Hugo">Hugo</option>
-                <option value="Roge">Roge</option>
-                <option value="Oscar">Oscar</option>
-                <option value="Lidia">Lidia (desde el sofá)</option>
-                <option value="otro">Otro…</option>
-              </select>
-            </label>
-            <label class="field" id="bettor-other-wrap" hidden>
-              <span>Nombre</span>
-              <input type="text" name="bettorOther" id="bettor-other" maxlength="30" placeholder="¿Quién eres?">
-            </label>
-            <label class="field">
-              <span>Importe <small id="stake-hint">(€)</small></span>
-              <div class="stake">
-                <input type="number" name="stake" id="stake" min="1" max="1000" step="1" value="5" inputmode="numeric">
-                <div class="stake-quick">
-                  <button type="button" data-stake="2">2</button>
-                  <button type="button" data-stake="5">5</button>
-                  <button type="button" data-stake="10">10</button>
-                  <button type="button" data-stake="50">50</button>
-                </div>
-              </div>
-            </label>
-
-            <dl class="slip-totals">
-              <div><dt id="odds-label">Cuota total</dt><dd id="slip-odds">—</dd></div>
-              <div><dt>Ganancia potencial</dt><dd id="slip-win">—</dd></div>
-            </dl>
-            <button class="btn btn-primary btn-block" type="submit" id="slip-submit" disabled>Generar boleto</button>
-            <p class="slip-fine">Se paga en cañas, cachopos o favores. La casa (Hugo) se reserva el derecho a no pagar.</p>
-          </aside>
-        </form>
-
-        <div class="my-tickets" id="my-tickets" hidden>
-          <h3 class="my-tickets-title">Tus boletos guardados</h3>
-          <div class="my-tickets-list" id="my-tickets-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ BANDA ============ -->
-    <section class="band band-short" style="background-image:url('img/web/beach-town.jpg')" aria-label="Recuerdos">
-      <div class="band-inner" data-reveal>
-        <p class="band-kicker">Próximamente</p>
-        <p class="band-text">Las pruebas del delito.</p>
-      </div>
-    </section>
-
-    <!-- ============ GALERÍA ============ -->
-    <section class="section section-dark" id="galeria">
-      <div class="container">
-        <header class="section-head" data-reveal>
-          <span class="section-num">06</span>
-          <h2 class="section-title">Galería</h2>
-          <p class="section-lead">Aquí irán las fotos y vídeos del viaje. De momento, unos teasers y huecos reservados para las pruebas que vamos a traer.</p>
-        </header>
-        <div class="gallery" id="gallery"></div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p class="footer-big">¿Nos vemos en el aeropuerto?</p>
-      <p class="footer-small">Hecho con sidra y cariño para la Expedición Asturias '26. Lidia, te echamos de menos 🩼</p>
+      <p class="footer-big">¿Cuándo repetimos?</p>
+      <p class="footer-small">Hecho con sidra y cariño para la Expedición Asturias '26. Lidia, la próxima es contigo 🩼</p>
       <a href="#inicio" class="btn btn-ghost">Volver arriba ↑</a>
     </div>
   </footer>
@@ -350,10 +331,13 @@
     </div>
   </div>
 
-  <!-- Lightbox galería -->
-  <div class="lightbox" id="lightbox" hidden>
-    <button class="lightbox-close" data-close aria-label="Cerrar">×</button>
+  <!-- Visor de fotos -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
     <figure class="lightbox-figure" id="lightbox-figure"></figure>
+    <span class="lightbox-cuenta" id="lightbox-cuenta"></span>
+    <button class="lightbox-paso" data-paso="-1" aria-label="Anterior">‹</button>
+    <button class="lightbox-paso" data-paso="1" aria-label="Siguiente">›</button>
+    <button class="lightbox-close" data-close aria-label="Cerrar">×</button>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
