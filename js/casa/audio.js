@@ -82,10 +82,23 @@ export function oyente(p, yaw, dentro) {
 }
 
 const ultimo = {};
+/** Golpe disonante de los sustos (sintetizado). */
+function susto(vol) {
+  const t = ctx.currentTime, g = ctx.createGain(), f = filtro('lowpass', 5200);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * vol, t + 0.012); g.gain.setValueAtTime(0.5 * vol, t + 0.25); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+  f.connect(g); g.connect(master); g.connect(reverb);
+  for (const h of [82, 311, 466, 698, 741, 1108, 1175]) {
+    const o = ctx.createOscillator(), k = ctx.createGain(); o.type = 'sawtooth'; k.gain.value = h < 100 ? 0.5 : 0.16;
+    o.frequency.setValueAtTime(h * 0.8, t); o.frequency.exponentialRampToValueAtTime(h * 1.06, t + 0.08); o.frequency.linearRampToValueAtTime(h * 0.97, t + 1.8);
+    o.connect(k).connect(f); o.start(t); o.stop(t + 1.85);
+  }
+}
+
 /** Reproduce un sonido. pos: [x,y,z] en el mundo; vol; lejos: 0..1, apagado como tras una pared; rate; n: repeticiones.
     Devuelve una función que lo corta con un fundido corto. */
 export function sonar(nombre, { pos, vol = 1, lejos = 0, rate = 1, n = 1, cada = 0.5 } = {}) {
   if (!ctx || ctx.state !== 'running') return () => {};
+  if (nombre === 'susto') { susto(vol); return () => {}; }
   const g = ctx.createGain(), fuentes = []; g.gain.value = vol * (BASE[nombre] ?? 0.6);
   let s = g;
   if (lejos) s = s.connect(filtro('lowpass', 2600 - 2200 * lejos));

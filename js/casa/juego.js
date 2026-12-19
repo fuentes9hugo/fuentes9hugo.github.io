@@ -18,10 +18,13 @@ const cam = new THREE.PerspectiveCamera(72, 1, 0.05, 160);
 cam.rotation.order = 'YXZ';
 scene.add(cam);
 const render = new THREE.WebGLRenderer({ canvas: $('vista'), antialias: false, powerPreference: 'high-performance' });
+render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFShadowMap;
 const W = crearMundo(scene);
 
 const linterna = new THREE.SpotLight(0xfff2d8, 0, 16, 0.5, 0.6, 1.1);
-linterna.position.set(0.15, -0.15, 0); linterna.target.position.set(0, 0, -5);
+linterna.position.set(0.28, -0.22, 0); linterna.target.position.set(0, 0, -5); // algo apartada del ojo: así se ven las sombras
+const enfocar = cerca => { linterna.position.set(cerca ? 0.04 : 0.28, cerca ? -0.1 : -0.22, 0); yo.potencia = cerca ? 2.2 : 9; }; // de cerca, apuntar a la cara
+linterna.castShadow = true; linterna.shadow.mapSize.set(512, 512); linterna.shadow.camera.near = 0.15; linterna.shadow.bias = -0.002; linterna.shadow.normalBias = 0.03;
 cam.add(linterna, linterna.target);
 
 function ajustar() {
@@ -35,11 +38,12 @@ function ajustar() {
 addEventListener('resize', ajustar); ajustar();
 
 /* ---------- Estado ---------- */
-const yo = { p: new THREE.Vector3(0.8, 0, 9), yaw: 0, pitch: 0, quieto: true, camFija: null, luz: false, corre: false, andado: 0, sinPasos: false };
+const yo = { p: new THREE.Vector3(0.8, 0, 9), yaw: 0, pitch: 0, quieto: true, camFija: null, luz: false, corre: false, andado: 0, sinPasos: false, sinMirar: false, paseo: 0, potencia: 9 };
 const est = { jugando: false, interior: 0, cielo: 1, luz: {}, zona: 'fuera', conBulto: null };
-const FUERZA = { comedor: 7, cocina: 5, pasillo: 4, bano: 3, A: 6, B: 6, C: 6, banoA: 2.5, banoB: 2.5 };
+const FUERZA = { comedor: 7, cocina: 5, pasillo: 4, bano: 3, A: 6, B: 6, C: 6, banoA: 2.5, banoB: 2.5, tele: 5 };
 const encender = (...ks) => { for (const k in W.luces) est.luz[k] = ks.includes(k) ? 1 : 0; };
-encender('comedor', 'cocina', 'pasillo', 'bano', 'A', 'B', 'banoA', 'banoB');
+const CASA = ['comedor', 'cocina', 'pasillo', 'bano', 'A', 'B', 'banoA', 'banoB'];
+encender(...CASA);
 
 function zonaDe({ x, y, z }) {
   if (y > ALTO - 0.3) {
@@ -118,7 +122,7 @@ const modoMovil = () => { movil = true; document.body.classList.add('movil'); $(
 if (movil) modoMovil();
 const teclas = new Set(), joy = { id: null, x: 0, y: 0, x0: 0, y0: 0 };
 let mirarId = null, mx = 0, my = 0;
-const mirar = (dx, dy, k) => { yo.yaw -= dx * k; yo.pitch = Math.max(-1.45, Math.min(1.45, yo.pitch - dy * k)); };
+const mirar = (dx, dy, k) => { if (yo.sinMirar) return; yo.yaw -= dx * k; yo.pitch = Math.max(-1.45, Math.min(1.45, yo.pitch - dy * k)); };
 
 addEventListener('keydown', e => {
   if (!est.jugando) return;
@@ -194,6 +198,7 @@ function mover(dt) {
     const corre = yo.corre || teclas.has('ShiftLeft') || teclas.has('ShiftRight');
     const s = (corre ? 4 : 2.5) * dt, sn = Math.sin(yo.yaw), cs = Math.cos(yo.yaw);
     yo.p.x += (-sn * f + cs * l) * s; yo.p.z += (-cs * f - sn * l) * s;
+    yo.paseo += s;
     if (!yo.sinPasos && (yo.andado += s) > (corre ? 1.05 : 0.75)) {
       yo.andado = 0;
       sonar(est.zona === 'escalera' ? 'peldano' : yo.p.y > 1 ? 'madera' : 'cemento', { vol: corre ? 0.9 : 0.55 });
@@ -247,20 +252,11 @@ function cabezas(dt) {
 /* ---------- Marcos que cambian cuando no miras ---------- */
 const pendientes = new Map(); // id -> foto que toca poner en cuanto no se vea
 const aLaVista = (pos, d = 9) => v.copy(pos).sub(cam.position).length() < d && v.angleTo(cam.getWorldDirection(dir)) < 1.15 && Math.abs(pos.y - cam.position.y) < 2;
-const cambiarMarcos = (etapa, ids = Object.keys(W.marcos)) => ids.forEach(id => pendientes.set(id, W.marcos[id].fotos[etapa]));
+const cambiarMarco = id => pendientes.set(id, W.marcos[id].fotos[1]);
 const COMENTARIOS = {
-  cudillero: 'Aquí había un paisaje. Ahora están Oscar y Hugo. En Cudillero. Todavía no hemos ido a Cudillero.',
-  santuario: 'Hugo y Roge, de espaldas, en Covadonga. A Covadonga vamos mañana.',
-  espaldas: 'Nos han hecho esta foto por detrás. ¿Quién iba detrás?',
-  oviedo: '¿Y ese quién es? El de la niebla. Juraría que antes estaba más lejos.',
-  'roge-lago': 'Roge, en un lago. Tan tranquila. Esta foto aún no existe.',
-  'oscar-prado': 'Oscar, solo, andando por un prado. No parece que sepa que le están mirando.',
-  saludo: 'Están saludando. ¿A quién saludan?',
-  carroza: 'Dos tíos en una carroza de calabaza. Esto ya no es terror, es peor.',
-  los3: 'Los tres. Sonriendo. Si estamos los tres... ¿quién hace la foto?',
-  camara: 'En esta, Roge nos está haciendo una foto a nosotros. Desde dentro del cuadro.',
+  espaldas: 'En este cuadro no había nadie. Ahora hay dos personas de espaldas. Y una tiene mi mochila.',
   cama: 'Somos nosotros haciendo la cama. Esta cama. Hace cinco minutos.',
-  'oscar-sidra': 'Oscar, de noche, en la puerta de esta casa. Con sidra. Bueno, esa sí me la creo.',
+  los3: 'Los tres. Sonriendo. Si estamos los tres... ¿quién hace la foto?',
 };
 let fijo = null, fijoT = 0;
 function marcos(dt) {
@@ -322,29 +318,29 @@ async function acto1() {
     if (!vistos && !recogiendo) await pensar('Esto parece una casa abandonada. En las fotos no lo parecía.');
   })();
 
-  // Los bultos
+  // Los bultos: dos viajes, el segundo corriendo
   let dentro = 0;
-  const gritos = [['Oscar', '¡Rápido, rápido!'], [OTRO, TU === 'Roge' ? '¡No te quedes ahí parada!' : '¡No te quedes ahí parado!'], ['Oscar', '¡CORRE! ¡Que he oído algo!']];
+  const gritos = [[OTRO, TU === 'Roge' ? '¡No te quedes ahí parada!' : '¡No te quedes ahí parado!'], ['Oscar', '¡CORRE! ¡Que he oído algo!']];
   const acB = W.bultos.map(b => {
     const a = accion(b.position.clone().setY(0.5), 'Coger el bulto', () => {
       quitar(a); recogiendo = true; est.conBulto = b;
       cam.add(b); b.position.set(0.42, -0.75, -0.75); b.rotation.set(0, 0.3, 0); sonar('bulto');
       if (!W.puertas.entrada.abierta) { W.puertas.entrada.poner(true, 1.5); sonar('puerta', { pos: P.entrada, vol: 1.3 }); }
       const i = dentro; decir(...gritos[i]);
-      if (i === 2) yo.corre = true;
-      W.faros.intensity = [8, 3.5, 0.8][i]; if (i === 2) W.faroMat.color.set(0x4a3510);
-      est.cielo = [0.85, 0.65, 0.45][i];
-      ambiente(0.6 + i * 0.15, 0.12 - i * 0.06, i * 0.1);
-      esperar(1.6).then(() => i === 0 ? sonar('oveja', { pos: P.ovejas, vol: 1.4 }) : i === 1 ? sonar('perrolejos', { pos: P.perro, n: 3, cada: 1.1, vol: 3 }) : sonar('burro', { pos: P.burro, vol: 1.8 }));
+      if (i) yo.corre = true;
+      W.faros.intensity = [7, 0.8][i]; if (i) W.faroMat.color.set(0x4a3510);
+      est.cielo = [0.8, 0.45][i];
+      ambiente(0.6 + i * 0.3, i ? 0 : 0.08, i * 0.2);
+      esperar(1.6).then(() => i === 0 ? sonar('perrolejos', { pos: P.perro, n: 3, cada: 1.1, vol: 3 }) : sonar('burro', { pos: P.burro, vol: 1.8 }));
       objetivo('Mete el bulto en la casa');
     }, { dist: 2.4, cuando: () => !est.conBulto });
     return a;
   });
-  while (dentro < 3) {
+  while (dentro < 2) {
     await hasta(() => est.conBulto && est.zona === 'comedor' && yo.p.z < -0.9);
     const b = est.conBulto; scene.add(b); b.position.set(1.55, 0, -0.45 - dentro * 0.3); b.rotation.set(0, 1.57, 0);
     est.conBulto = null; dentro++; sonar('bulto', { pos: [1.5, 0, -0.5] });
-    if (dentro < 3) objetivo(`Mete las cosas del coche (${dentro}/3)`);
+    if (dentro < 2) objetivo('Queda un bulto en el coche');
   }
   extras.forEach(quitar); acB.forEach(quitar);
   objetivo('¡Entra y cierra la puerta!');
@@ -353,13 +349,10 @@ async function acto1() {
   await esperar(0.12); sonar('portazo', { pos: P.entrada }); puertasCoche = false; yo.corre = false;
   W.faros.intensity = 0; W.faroMat.color.set(0x111111);
   dentroDeCasa();
-  for (let i = 0; i < 3; i++) {
-    objetivo(`Echa el pestillo (${i}/3)`);
-    await unaVez(W.puertas.entrada.pos, ['Echar el pestillo', 'Comprobar el pestillo', 'Comprobarlo otra vez'][i], { dist: 2.6 });
-    sonar('pestillo', { pos: P.entrada, vol: 1.3 });
-    if (i < 2) await pensar('Cerrada. Vuelve a mirar.', 1.8);
-  }
-  objetivo(''); await pensar('Cerrada. Cerradísima.', 2);
+  objetivo('Echa el pestillo');
+  await unaVez(W.puertas.entrada.pos, 'Echar el pestillo', { dist: 2.6 });
+  sonar('pestillo', { pos: P.entrada, vol: 1.3 });
+  objetivo(''); await pensar('Cerrada. Que se queden fuera. Sean quienes sean.', 2.8);
 }
 
 /** Ambiente y personajes una vez cerrada la puerta. */
@@ -370,18 +363,16 @@ function dentroDeCasa() {
 }
 
 async function acto2() {
-  const falta = new Set(['comedor', 'cocina', 'bano', 'A', 'B', 'C']);
+  const falta = new Set(['comedor', 'cocina', 'bano', 'A', 'C']);
   const total = falta.size;
   yo.luz = true;
   const marcar = k => {
     if (!falta.delete(k)) return;
     objetivo(`Reconoce la casa (${total - falta.size}/${total})`);
-    // A partir de la segunda zona, las fotos empiezan a no ser las de antes
-    if (total - falta.size === 2) cambiarMarcos(1, ['comedor', 'tele', 'C', 'rellano1']);
-    if (total - falta.size === 4) cambiarMarcos(1, ['rellano2', 'rellano3', 'B']);
+    if (total - falta.size === 3) cambiarMarco('rellano2');
   };
   objetivo(`Reconoce la casa (0/${total})`);
-  const aVentana = accion([-0.65, 1.5, 0], 'Mirar por la ventana', async () => {
+  const aVentana = accion([-0.5, 1.5, 0], 'Mirar por la ventana', async () => {
     quitar(aVentana); marcar('comedor'); sonar('perrolejos', { pos: P.perro, n: 2, cada: 1, vol: 2.2, lejos: 0.3 });
     await pensar('Alguien nos vigila. Probablemente un vecino. Probablemente.');
   }, { dist: 2.2, cuando: () => est.zona === 'comedor' });
@@ -394,13 +385,14 @@ async function acto2() {
       await hasta(() => est.zona !== 'bano'); est.luz.bano = 0; sonar('interruptor', { pos: [0.4, ALTO + 1.2, -1] }); await esperar(0.18); est.luz.bano = 1;
     },
     async A() { pensar('Cama hecha y baño propio. Esta es la buena: no hay que salir al rellano.'); },
-    async B() { await esperar(0.8); sonar('puerta', { pos: [1.5, ALTO + 1, -5], vol: 0.7 }); pensar('El armario se abre solo. Puerta mal ajustada. Eso ya lo sabía.'); },
+    async B() { // opcional: no cuenta para el objetivo
+      await esperar(0.8); sonar('puerta', { pos: [1.5, ALTO + 1, -5], vol: 0.7 }); pensar('El armario se abre solo. Puerta mal ajustada. Eso ya lo sabía.'); },
     async C() { ambiente(0.08, 0, 0.22, 1); await hasta(() => est.zona !== 'C'); ambiente(0.22, 0, 0.04); }, // aquí no se dice nada
   };
   while (falta.size) {
-    await hasta(() => (falta.has(est.zona) && alEntrar[est.zona]) || !falta.size);
-    const z = est.zona;
-    if (falta.has(z) && alEntrar[z]) { marcar(z); alEntrar[z](); }
+    await hasta(() => alEntrar[est.zona] || !falta.size);
+    const z = est.zona, f = alEntrar[z];
+    if (f) { delete alEntrar[z]; marcar(z); f(); }
   }
   // Los pasos: Oscar desaparece del comedor cuando no lo estás mirando
   objetivo('Vuelve al comedor');
@@ -422,7 +414,7 @@ async function acto2() {
   await decir('Oscar', '¿Qué pasa? Estaba en el baño.');
   await esperar(1);
   yo.quieto = true; W.oscar.atento = false; W.oscar.g.rotation.y = 0.6; W.oscar.cab.rotation.y = 0;
-  await girarA(-0.65, 1.5, 0);
+  await girarA(-0.5, 1.5, 0);
   await esperar(1); sonar('perro', { pos: [3, 1, 9], n: 2, cada: 0.8, lejos: 0.4, vol: 1.3 }); await oye('ladra el perro', 1.8);
   await esperar(0.6); yo.quieto = false; W.oscar.atento = true; ambiente(0.22, 0, 0.04);
   await pensar('Entonces los pasos de fuera... eran de fuera.');
@@ -437,7 +429,41 @@ function dormirTodos(conOscar) {
   otro.tumbado(-3.3, TUMBADO, TU === 'Hugo' ? -7.9 : -8.2, -1); otro.ojos(false);
 }
 
+/** Cena, peli y apagón. El susto es el burro. */
+async function apagon() {
+  yo.quieto = true; await negro(true, 1); await cartel('Para relajarnos, pusimos una peli. La eligió Oscar. Era de miedo.', 4);
+  W.oscar.sentado(-1.85, -5.35, 0.9); otro.sentado(-4.35, -4.6, 1.75);
+  encender('tele'); W.pantalla.visible = true; yo.luz = false; est.cielo = 0.3;
+  yo.p.set(-0.9, 0, -2.9); yo.camFija = new THREE.Vector3(-0.9, 1.35, -2.9); yo.yaw = haciaYaw(1.05, -6.5); yo.pitch = -0.04;
+  let peli = true;
+  (async () => { while (peli) { est.luz.tele = 0.5 + Math.random() * 0.8; W.pantalla.material.color.setHSL(0.58, 0.35, 0.35 + est.luz.tele * 0.3); await esperar(0.12 + Math.random() * 0.5); } })();
+  await negro(false, 1); await esperar(1.2);
+  await decir(OTRO, '¿Por qué vemos esto? ¿AQUÍ?'); await decir('Oscar', 'Relajaos, que es una peli.'); await esperar(1);
+  peli = false; await esperar(0.55); sonar('interruptor', { vol: 2 }); encender(); W.pantalla.visible = false; ambiente(0.05, 0, 0.12, 0.3); est.cielo = 0.22;
+  await esperar(1.6); await oye('silencio. Ni la nevera', 2.2);
+  await decir('Oscar', 'Yo no he tocado nada.', 2); await decir(OTRO, TU === 'Roge' ? 'Ve tú, que eres la valiente.' : 'Ve tú, que eres el valiente.', 2.2);
+  yo.camFija = null; yo.quieto = false; yo.luz = true;
+  objetivo('Sube los plomos: la caja está junto a la puerta de entrada');
+  hasta(() => yo.p.z > -2.2).then(() => sonar('crujido', { pos: [-4, 3, -3], vol: 1.2 }));
+  await unaVez([1.86, 1.62, -0.67], 'Subir los plomos', { dist: 2.1, cuando: () => est.zona === 'comedor' });
+  objetivo(''); yo.quieto = true; sonar('interruptor', { pos: [1.86, 1.6, -0.67], vol: 2.2 }); encender(...CASA); est.cielo = 0.55;
+  await esperar(0.9); ambiente(0, 0, 0, 0.1);
+  sonar('golpe', { pos: [-0.5, 1.5, 0.1], vol: 1.6 }); await esperar(0.55);
+  const a = yo.p.clone(); yo.sinMirar = true;
+  await Promise.all([girarA(-0.5, 1.5, 0.1, 0.55), animar(0.55, k => { yo.p.x = a.x + (-0.45 - a.x) * k; yo.p.z = a.z + (-1.35 - a.z) * k; })]);
+  await girarA(-0.5, 1.5, 0.1, 0.2); await esperar(0.6);
+  W.susto.visible = true; sonar('susto'); sonar('burro', { pos: [-0.5, 1.5, 0.3], vol: 1 });
+  await animar(0.09, k => { W.susto.position.z = 0.95 - 0.6 * k; });
+  await animar(2.2, k => { W.susto.rotation.z = Math.sin(k * 22) * 0.09 * (1 - k); W.susto.position.y = 1.42 + Math.abs(Math.sin(k * 14)) * 0.05; });
+  await pensar('El burro. Era. El. Burro.', 2.4);
+  await animar(0.5, k => { W.susto.position.z = 0.35 + k; W.susto.position.y = 1.42 - k * 1.2; }); W.susto.visible = false;
+  yo.sinMirar = false; yo.quieto = false; ambiente(0.22, 0, 0.04);
+  W.oscar.dePie(-1.4, 0, -4.4, 0.4); otro.dePie(-3.1, 0, -3.3, 0.8);
+  await decir('Oscar', 'He gritado yo, ¿no? He sido yo.', 2.6);
+}
+
 async function acto3() {
+  await apagon();
   await decir(OTRO, OTRO === 'Roge' ? 'Yo sola no duermo.' : 'Yo solo no duermo.', 2); await decir('Oscar', 'Aquí nadie duerme solo.', 2);
   objetivo('Junta las camas: lleva la de la habitación verde a la salmón');
   const ac = accion([-6, ALTO + 0.6, -2.8], 'Arrastrar esta cama', () => pensar('Esta habitación está helada. Esta cama se queda donde está.'), { cuando: () => est.zona === 'C' });
@@ -446,7 +472,7 @@ async function acto3() {
   sonar('arrastre'); await negro(true, 0.8); await oye('una cama rascando el suelo', 2.8);
   camasJuntas();
   W.oscar.dePie(-1.5, ALTO, -7.9, -0.6); otro.dePie(-2.2, ALTO, -5.2, -1.6);
-  W.puertas.A.yaMismo(true); W.marcos.A.poner(W.marcos.A.fotos[2]); cambiarMarcos(2, ['comedor', 'tele', 'B']);
+  W.puertas.A.yaMismo(true); W.marcos.A.poner(W.marcos.A.fotos[1]);
   colocar(-0.9, ALTO, -6.3, 1.65, -0.12); await negro(false); yo.quieto = false;
   const [x, y] = TU === 'Hugo' ? ['Hugo', 'Oscar'] : ['Oscar', 'Hugo'];
   await decir(x, `${y}, no te pegues.`); await decir(y, 'Tú no me des patadas.');
@@ -454,7 +480,6 @@ async function acto3() {
   objetivo('Acuéstate');
   await unaVez([-2.6, ALTO + 0.6, -6.5], 'Dormir', { dist: 2.6 });
   objetivo(''); yo.quieto = true; await negro(true, 1);
-  await cartel('Nadie fue a por agua solo.', 3);
 
   // La noche: en la cama, mirando la ventana de atrás, la que da al prado del burro
   dormirTodos(true);
@@ -472,8 +497,18 @@ async function acto3() {
   let pisa = 0;
   await animar(5, k => { W.sombra.position.set(-5.5 + k * 8.5, 2.5, -10); if (k * 8 > pisa) { pisa++; sonar('cemento', { pos: en(W.sombra.position), lejos: 0.5, vol: 1.6 }); } });
   W.sombra.visible = false; ambiente(0.22, 0.06, 0.02);
-  await esperar(0.5); await pensar('Era el burro.', 2.4);
-  await negro(true, 1.5); yo.camFija = null; scene.background.set(FONDO); W.lejos.visible = true;
+  await esperar(0.5); await pensar('Era el burro. Otra vez.', 2.4);
+  await esperar(2.2); ambiente(0.05, 0, 0, 0.3); await esperar(1.6);
+  // Oscar, a un palmo de tu cara
+  yo.sinMirar = true; yo.pitch = 0;
+  const c = yo.camFija, dx = -Math.sin(yo.yaw), dz = -Math.cos(yo.yaw);
+  W.oscar.ojos(true); W.oscar.dePie(c.x + dx * 0.62, c.y - 1.71, c.z + dz * 0.62, Math.atan2(-dx, -dz)); W.oscar.atento = false; W.oscar.cab.rotation.z = 0.12;
+  enfocar(true); yo.luz = true; sonar('susto', { vol: 0.9 }); await esperar(1.3);
+  await decir('Oscar', TU === 'Roge' ? '¿Estás despierta?' : '¿Estás despierto?', 2); await decir(TU, 'AHORA SÍ, OSCAR.', 2);
+  await decir('Oscar', 'Tengo que ir al baño. Acompáñame.', 2.4);
+  await negro(true, 0.6); yo.luz = false; enfocar(false); yo.sinMirar = false; W.oscar.g.visible = false;
+  await cartel('Fuimos los tres.', 2.6);
+   yo.camFija = null; scene.background.set(FONDO); W.lejos.visible = true;
   await cartel('Segundo día: más de lo mismo.', 3.5);
 }
 
@@ -485,7 +520,7 @@ async function mensaje(quien, texto, s) {
 async function acto4() {
   await cartel('Última noche. Oscar se ha puesto malo.', 3.8);
   camasJuntas(); dormirTodos(false); encender(); est.cielo = 0.3; yo.luz = true;
-  pendientes.clear(); for (const id in W.marcos) W.marcos[id].poner(W.marcos[id].fotos[2]);
+  W.marcos.rellano1.poner(W.marcos.rellano1.fotos[1]);
   for (const k of PUERTAS) W.puertas[k].yaMismo(false);
   W.rendija.visible = true;
   W.oscar.tumbado(-6.5, TUMBADO, -2.8, -1); W.oscar.ojos(true); W.oscar.capucha.visible = true; W.oscar.movil.visible = true; W.oscar.brazos[1].rotation.set(-0.9, 0, 0.1);
@@ -539,7 +574,7 @@ async function acto4() {
   await esperar(1.1); sonar('muleta', { pos: [-3.5, ALTO, -2.6], vol: 1.6 });
   W.lidia.dePie(-3.42, ALTO, -2.6, -Math.PI / 2); W.lidia.cab.rotation.z = -0.3;
   yo.yaw = haciaYaw(-3.42, -2.6); yo.pitch = -0.08;
-  await esperar(0.9); sonar('golpe', { vol: 1.6 }); yo.luz = true; await esperar(0.75);
+  await esperar(0.9); enfocar(true); yo.potencia = 4; sonar('susto'); yo.luz = true; await esperar(0.75);
   yo.luz = false; $('hud').hidden = true; ambiente(0, 0, 0, 0.1);
   await negro(true, 0.05); await esperar(1.6); sonar('latido'); await esperar(3);
   await cartel('CONTINUARÁ...', 4);
@@ -561,16 +596,17 @@ async function partida() {
 function luces(dt) {
   const k = Math.min(1, dt * 14), y = yo.p.y, dentro = est.zona !== 'fuera';
   for (const n in W.luces) {
-    const abajo = n === 'comedor' || n === 'cocina';
+    const abajo = n === 'comedor' || n === 'cocina' || n === 'tele';
     const toca = abajo ? (dentro || W.puertas.entrada.abierta) && y < 2 : y > 0.8;
     W.luces[n].intensity += ((toca ? est.luz[n] * FUERZA[n] : 0) - W.luces[n].intensity) * k;
-    W.bombillas[n].visible = est.luz[n] > 0;
+    if (W.bombillas[n]) W.bombillas[n].visible = est.luz[n] > 0;
   }
   W.cielo.intensity += (est.cielo - W.cielo.intensity) * Math.min(1, dt * 4);
-  linterna.intensity = yo.luz ? 9 : 0;
-  audio.nevera(est.zona === 'cocina' ? 0.35 : est.zona === 'comedor' ? 0.06 : 0);
+  linterna.intensity = yo.luz ? yo.potencia : 0;
+  audio.nevera(!est.luz.cocina ? 0 : est.zona === 'cocina' ? 0.35 : est.zona === 'comedor' ? 0.06 : 0);
   W.fuego.visible = est.luz.comedor > 0;
 }
+const BALANCEO = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.022;
 let antes = 0;
 function cuadro(ahora) {
   requestAnimationFrame(cuadro);
@@ -587,7 +623,7 @@ function cuadro(ahora) {
     luces(dt); cabezas(dt); marcos(dt);
     audio.oyente(cam.position, yo.yaw, est.zona !== 'fuera');
   }
-  if (yo.camFija) cam.position.copy(yo.camFija); else cam.position.set(yo.p.x, yo.p.y + 1.6, yo.p.z);
+  if (yo.camFija) cam.position.copy(yo.camFija); else cam.position.set(yo.p.x, yo.p.y + 1.6 + Math.sin(yo.paseo * 8.4) * BALANCEO, yo.p.z);
   cam.rotation.set(yo.pitch, yo.yaw, 0);
   cam.updateMatrixWorld();
   if (est.jugando) buscarAccion();
@@ -610,4 +646,4 @@ for (const b of document.querySelectorAll('.elige')) {
   });
 }
 $('carga').textContent = '¿Quién eres?';
-if (params.has('vel')) window.CASA = { yo, est, W, acciones, usar, cam, scene, colocar, encender, get actual() { return actual; } };
+if (params.has('vel')) window.CASA = { render, yo, est, W, acciones, usar, cam, scene, colocar, encender, get actual() { return actual; } };

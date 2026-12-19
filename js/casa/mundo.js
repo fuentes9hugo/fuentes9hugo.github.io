@@ -87,7 +87,7 @@ export function crearMundo(scene) {
     }
     const mesh = new THREE.Mesh(geo, m);
     mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    padre.add(mesh);
+    padre.add(mesh); mesh.userData.fija = padre === scene;
     if (col) chocar(x0, x1, y0, y1, z0, z1);
     return mesh;
   }
@@ -121,7 +121,7 @@ export function crearMundo(scene) {
 
   /* ---------- Planta baja ---------- */
   const A = ALTO, T = TECHO;
-  muro('x', 0, -5, 2, 0, A, M.naranja, M.piedra, [ventana(-0.65, 0, 0.6), puertaH(0.5, 0, 1.1)]);
+  muro('x', 0, -5, 2, 0, A, M.naranja, M.piedra, [ventana(-0.5, 0, 0.8), puertaH(0.5, 0, 1.1)]);
   muro('x', 0, 2, 5.5, 0, A, M.azulejo, M.piedra, [ventana(3.8, 0, 0.8)]);
   muro('z', -5, -6.8, 0, 0, A, M.piedra, M.naranja);
   muro('x', -6.8, -5, 2, 0, A, M.piedra, M.naranja, [ventana(-2.3, 0, 0.9)]);
@@ -224,7 +224,7 @@ export function crearMundo(scene) {
   rendija.visible = false;
 
   /* ---------- Muebles ---------- */
-  /* Marcos: `fotos` va de lo normal a lo que no debería estar ahí. El guion los cambia cuando no miras. */
+  /* Marcos: paisajes casi todos. Solo los que tienen una segunda foto cambian, y solo cuando no miras. */
   const texFoto = {}; const tex = n => texFoto[n] ||= foto(n);
   const marcos = {};
   const marco = (id, w, h, x, y, z, ry, fotos) => {
@@ -236,14 +236,13 @@ export function crearMundo(scene) {
     fotos.forEach(tex);
   };
   const mm = n => 'marcos/' + n;
-  marco('comedor', 1.2, 0.9, 1.88, 1.75, -4.3, -Math.PI / 2, ['cuadro1', mm('cudillero'), mm('saludo')]);
-  marco('tele', 0.8, 0.6, -0.8, 1.75, -6.69, 0, ['cuadro2', mm('roge-lago'), mm('carroza')]);
-  marco('rellano1', 0.6, 0.8, -2.75, A + 1.6, -4.39, 0, [mm('vistas'), mm('santuario'), mm('los3')]);
-  marco('rellano2', 0.6, 0.8, -0.45, A + 1.6, -4.39, 0, [mm('senda'), mm('espaldas'), mm('camara')]);
-  marco('rellano3', 0.54, 0.72, -3.29, A + 1.6, -3.85, Math.PI / 2, [mm('puente'), mm('oviedo'), mm('oviedo')]);
-  marco('A', 0.8, 0.6, -4.29, A + 1.75, -7.2, Math.PI / 2, [mm('burro'), mm('burro'), mm('cama')]);
-  marco('B', 0.8, 0.6, 3.2, A + 1.6, -5.49, 0, [mm('lago'), mm('roge-lago'), mm('saludo')]);
-  marco('C', 0.8, 0.6, -6.5, A + 1.65, -4.39, 0, [mm('lago'), mm('oscar-prado'), mm('oscar-sidra')]);
+  marco('comedor', 1.2, 0.9, 1.88, 1.75, -4.3, -Math.PI / 2, ['cuadro1']);
+  marco('tele', 0.8, 0.6, -0.8, 1.75, -6.69, 0, ['cuadro2']);
+  marco('rellano1', 0.6, 0.8, -2.75, A + 1.6, -4.39, 0, [mm('vistas'), mm('los3')]);
+  marco('rellano2', 0.6, 0.8, -0.45, A + 1.6, -4.39, 0, [mm('senda'), mm('espaldas')]);
+  marco('rellano3', 0.54, 0.72, -3.29, A + 1.6, -3.85, Math.PI / 2, [mm('puente')]);
+  marco('A', 0.8, 0.6, -4.29, A + 1.75, -7.2, Math.PI / 2, [mm('burro'), mm('cama')]);
+  marco('B', 0.8, 0.6, 3.2, A + 1.6, -5.49, 0, [mm('lago')]);
   // Comedor: mesa con sillas, tele, sofá estampado, chimenea, arcón
   const mesa = (x0, x1, z0, z1, y, m) => {
     caja(x0, x1, y + 0.7, y + 0.76, z0, z1, m);
@@ -264,6 +263,8 @@ export function crearMundo(scene) {
   caja(-3.5, -2.8, 0.4, 0.46, -5, -4.1, M.rojo); caja(-3.2, -3.1, 0, 0.4, -4.6, -4.5, M.rojo); chocar(-3.5, -2.8, 0, 0.46, -5, -4.1);
   caja(-4.93, -4.91, 1.2, 2.3, -5.6, -3, M.piedra);
   caja(0.4, 1.7, 0, 0.75, -6.7, -6.25, M.madera, { col: true }); caja(0.6, 1.5, 0.82, 1.35, -6.55, -6.48, M.negro);
+  const pantalla = caja(0.63, 1.47, 0.85, 1.32, -6.48, -6.475, brillo(0x9db8d8)); pantalla.visible = false;
+  caja(1.84, 1.92, 1.45, 1.85, -0.85, -0.5, M.blanco); caja(1.825, 1.84, 1.55, 1.7, -0.8, -0.55, M.negro); // cuadro de la luz, junto a la entrada
   caja(-4.7, -3.5, 0, 1.15, -6.72, -6.2, M.yeso, { col: true }); caja(-4.45, -3.75, 0.1, 0.75, -6.21, -6.18, M.negro);
   const fuego = caja(-4.3, -3.9, 0.12, 0.38, -6.18, -6.16, brillo(0xff7a1e));
   caja(-2.7, -1.8, 0, 0.55, -1.65, -1.16, M.viga, { col: true });
@@ -392,10 +393,11 @@ export function crearMundo(scene) {
     comedor: punto(0xffa64d, -1.4, 2.2, -3.6, 9), cocina: punto(0xffc98a, 3.7, 2.2, -3, 6),
     pasillo: punto(0xffa64d, -1.5, A + 2.2, -2.8, 6), bano: punto(0xfff0d0, 1.4, A + 2.2, -0.95, 4),
     A: punto(0xffa64d, -2, A + 2.1, -6.4, 7), B: punto(0xffa64d, 2.9, A + 2.1, -3.7, 6), C: punto(0xffc070, -5.3, A + 2.1, -2.7, 6),
-    banoA: punto(0xfff0d0, 1.2, A + 2.2, -6.7, 3.5), banoB: punto(0xfff0d0, 4.2, A + 2.2, -0.95, 3.5),
+    banoA: punto(0xfff0d0, 1.2, A + 2.2, -6.7, 3.5), banoB: punto(0xfff0d0, 4.2, A + 2.2, -0.95, 3.5), tele: punto(0x8fb4e8, 1.05, 1.15, -6.1, 6),
   };
   const bombillas = {};
   for (const k in luces) {
+    if (k === 'tele') continue;
     const p = luces[k].position;
     bombillas[k] = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), brillo(0xffd9a0)); bombillas[k].position.set(p.x, p.y + 0.1, p.z); scene.add(bombillas[k]);
   }
@@ -473,6 +475,7 @@ export function crearMundo(scene) {
       ojos(si) { h.material[4] = si ? abierta : dormida; },
       andar(k) { const a = Math.sin(k) * 0.5; piernas[0].rotation.x = a; piernas[1].rotation.x = -a; brazos[0].rotation.x = -a * 0.7; brazos[1].rotation.x = a * 0.7; },
       dePie(x, y, z, ry = 0) { g.rotation.set(0, ry, 0); g.position.set(x, y, z); cab.rotation.set(0, 0, 0); this.andar(0); this.atento = true; g.visible = true; },
+      sentado(x, z, ry) { this.dePie(x, -0.36, z, ry); for (const p of piernas) p.rotation.x = -1.45; for (const b of brazos) b.rotation.x = -0.6; },
       /** Tumbado boca arriba; `cabeza` = +1/-1 según a qué lado de x queda la cabeza. */
       tumbado(x, y, z, cabeza) { g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2, -cabeza * Math.PI / 2, 0); g.position.set(x - cabeza * 0.85, y, z); cab.rotation.set(0, 0, 0); this.andar(0); this.atento = false; g.visible = true; },
     };
@@ -503,11 +506,53 @@ export function crearMundo(scene) {
       B(0.238, 0.16, 0.24, 0, 0.255, -0.03, 0.6); B(0.23, 0.2, 0.1, 0, 0.17, -0.1, 0.5); B(0.13, 0.13, 0.13, 0, 0.36, -0.13, 0.9);
       for (const s of [-1, 1]) B(0.012, 0.07, 0.012, s * 0.11, 0.065, 0.005, 0.3, aro);
     } });
-  { // Muleta en la mano derecha y venda en el pie
-    const m = new THREE.Group(); m.position.set(-0.3, 0, 0.06); lidia.cu.add(m);
+  { // Escayola en el pie DERECHO (la de verdad la lleva en el izquierdo) y muleta en la otra mano
+    const m = new THREE.Group(); m.position.set(0.3, 0, 0.06); lidia.cu.add(m);
     caja(-0.015, 0.015, 0, 1.15, -0.015, 0.015, M.metal, { padre: m }); caja(-0.02, 0.02, 0.78, 0.82, -0.02, 0.14, color(0x2f5d8a), { padre: m }); caja(-0.05, 0.05, 1.08, 1.2, -0.05, 0.02, color(0x2f5d8a), { padre: m });
-    bola(0.15, 0.26, 0.19, 0.4, M.blanco, 0, -0.64, 0.01, lidia.piernas[1]); lidia.g.visible = false;
+    const yeso = color(0xf4f1e8, { emissive: 0xf4f1e8, emissiveIntensity: 0.12 }), pie = lidia.piernas[0];
+    bola(0.2, 0.42, 0.21, 0.35, yeso, 0, -0.56, 0.01, pie); bola(0.18, 0.15, 0.31, 0.4, yeso, 0, -0.755, 0.06, pie);
+    bola(0.13, 0.06, 0.06, 0.7, color(0xd9a88b), 0, -0.77, 0.21, pie); // los dedos asomando
+    lidia.g.visible = false;
   }
 
-  return { lejos, muros, puertas, llaves, rendija, camas, bultos, burro, sombra, faros, faroMat, luces, bombillas, cielo, luzLejana, fuego, coche, marcos, hugo, oscar, roge, lidia };
+  // El burro, de cerca y por la ventana de la entrada
+  const susto = new THREE.Group(); susto.scale.setScalar(1.12); susto.position.set(-0.5, 1.42, 0.42); susto.rotation.y = Math.PI; susto.visible = false; scene.add(susto);
+  {
+    const gris = color(0x6b5f57), claro = color(0xcfc4b4), blanco = color(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.35 }), osc = color(0x0b0908);
+    bola(0.34, 0.42, 0.36, 0.6, gris, 0, 0.1, 0, susto); bola(0.25, 0.3, 0.34, 0.6, claro, 0, -0.14, 0.16, susto); bola(0.3, 0.7, 0.4, 0.4, gris, 0, -0.3, -0.3, susto);
+    for (const s of [-1, 1]) {
+      const o = bola(0.1, 0.4, 0.07, 0.7, gris, s * 0.14, 0.42, -0.04, susto); o.rotation.z = -s * 0.3;
+      bola(0.11, 0.11, 0.06, 1, blanco, s * 0.1, 0.13, 0.17, susto); bola(0.05, 0.06, 0.04, 1, osc, s * 0.095, 0.125, 0.195, susto);
+      bola(0.045, 0.06, 0.03, 1, osc, s * 0.06, -0.08, 0.32, susto);
+    }
+    for (let i = -2; i <= 2; i++) bola(0.034, 0.05, 0.03, 0.3, blanco, i * 0.036, -0.2, 0.315, susto);
+    bola(0.13, 0.2, 0.1, 0.6, osc, 0, 0.36, 0.06, susto);
+  }
+
+  /* Todas las cajas quietas se funden en una malla por material: de cientos de dibujados a unas decenas. */
+  for (const m of [rendija, fuego, luzLejana, pantalla]) m.userData.fija = false;
+  const lotes = new Map();
+  for (const m of scene.children.filter(o => o.userData.fija)) {
+    const g = m.geometry, P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv;
+    for (let f = 0; f < 6; f++) {
+      const k = Array.isArray(m.material) ? m.material[f] : m.material;
+      if (!lotes.has(k)) lotes.set(k, { p: [], n: [], u: [], i: [] });
+      const l = lotes.get(k), b = l.p.length / 3;
+      for (let v = f * 4; v < f * 4 + 4; v++) {
+        l.p.push(P.getX(v) + m.position.x, P.getY(v) + m.position.y, P.getZ(v) + m.position.z);
+        l.n.push(Q.getX(v), Q.getY(v), Q.getZ(v)); l.u.push(U.getX(v), U.getY(v));
+      }
+      l.i.push(b, b + 2, b + 1, b + 2, b + 3, b + 1);
+    }
+    scene.remove(m); g.dispose();
+  }
+  for (const [k, l] of lotes) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(l.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(l.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(l.u, 2)); g.setIndex(l.i);
+    scene.add(new THREE.Mesh(g, k));
+  }
+  scene.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) o.castShadow = o.receiveShadow = true; });
+
+  return { pantalla, susto, lejos, muros, puertas, llaves, rendija, camas, bultos, burro, sombra, faros, faroMat, luces, bombillas, cielo, luzLejana, fuego, coche, marcos, hugo, oscar, roge, lidia };
 }
